@@ -351,7 +351,7 @@
 <body>
 
     <div class="floating-sidebar">
-        <button id="float-play-btn" title="Spustit živé vysílání"><i class="fas fa-play-circle"></i></button>
+        <button id="float-play-btn" title="Otevřít přehrávač HitPuklíny"><i class="fas fa-play-circle"></i></button>
     </div>
 
     <div class="top-utility-bar">
@@ -405,7 +405,7 @@
                 </div>
 
                 <div class="live-stream-bar" id="main-live-btn">
-                    <i class="fas fa-play-circle"></i> Poslouchej HitPuklína živě!
+                    <i class="fas fa-play-circle"></i> Poslouchej ty nejlepší devadesátky
                 </div>
             </div>
         </div>
@@ -454,7 +454,6 @@
         <p class="page-subtitle">Materiály Rádia HitPuklína – logo rádia, tapety i vyzvánění.</p>
 
         <div class="downloads-grid">
-            <!-- 1. Logo rádia -->
             <article class="download-card">
                 <div>
                     <div class="download-preview">
@@ -468,7 +467,6 @@
                 </a>
             </article>
 
-            <!-- 2. Tapety (ve výrobě) -->
             <article class="download-card coming-soon">
                 <div>
                     <div class="download-preview dark-preview">
@@ -483,7 +481,6 @@
                 </span>
             </article>
 
-            <!-- 3. Vyzvánění (zatím odloženo na jindy) -->
             <article class="download-card coming-soon">
                 <div>
                     <div class="download-preview dark-preview">
@@ -512,6 +509,22 @@
         const PROGRAM_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTrf7qr_vr2OVFTYSsqCZCow8n9oAHv-ZgvHfnq-MBPO1AyqkmYXJxT0U9YMfJL_ezuS818QjmzJuJf/pub?gid=0&single=true&output=csv';
         const PLAYLIST_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCB4dAEzz6N1jsAaQUD6St7y3iqRnLGd1D4oezpKElVWz5ZHHps1imJvpvgwUwOwdryGr2KMksjHJM/pub?gid=0&single=true&output=csv';
         const MIKROFON_2359_PHOTO = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/obrazky/moderatori/_vysila/mikrofon.png';
+        const RADIO_PLAYER_URL = 'https://hitpuklina.ismyradio.com/player';
+
+        function openRadioPopup() {
+            const width = 460;
+            const height = 640;
+            const left = Math.max(0, Math.round((window.screen.width - width) / 2));
+            const top = Math.max(0, Math.round((window.screen.height - height) / 2));
+            const features = `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=no,toolbar=no,menubar=no,location=no`;
+
+            const popup = window.open(RADIO_PLAYER_URL, 'HitPuklinaPlayerPopup', features);
+            if (popup) {
+                popup.focus();
+            } else {
+                window.open(RADIO_PLAYER_URL, '_blank', 'noopener,noreferrer');
+            }
+        }
 
         function initDropdowns() {
             const dropdowns = document.querySelectorAll('.nav-links > li.has-dropdown');
@@ -837,10 +850,14 @@
                 loadCurrentSong();
             }, 60000);
 
-            [document.getElementById('main-live-btn'), document.getElementById('float-play-btn')].forEach(btn => {
-                btn.addEventListener('click', () => {
-                    alert('Spouštím živé vysílání rádia HitPuklína!');
-                });
+            ['main-live-btn', 'float-play-btn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        openRadioPopup();
+                    });
+                }
             });
         });
     </script>
