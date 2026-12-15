@@ -6,6 +6,7 @@
     <title>Reklama v rádiu | Rádio HitPuklína</title>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -230,65 +231,93 @@
             margin-bottom: 28px;
         }
 
-        .ads-layout {
+        .ad-grid {
             display: grid;
             grid-template-columns: 1fr 320px;
             gap: 28px;
             align-items: start;
         }
 
-        .formats-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-        }
-
-        .format-card {
+        .ad-card {
             background: #1c0505;
             border: 1px solid #571212;
             border-top: 3px solid #e30613;
             border-radius: 6px;
-            padding: 22px 20px;
+            padding: 26px 24px;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .format-icon {
-            font-size: 24px;
-            color: #e30613;
-        }
-        .format-card h2 {
-            font-size: 22px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #ffffff;
-        }
-        .format-card p {
-            font-size: 16px;
-            color: #dddddd;
-        }
-        .format-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-top: 4px;
-            font-size: 16px;
-            color: #cccccc;
-        }
-        .format-list li i {
-            color: #e30613;
-            margin-right: 7px;
-            font-size: 14px;
         }
 
-        .side-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
         }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #eeeeee;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 4px;
+            border: 1px solid #441111;
+            background-color: #110202;
+            color: #ffffff;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 17px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #e30613;
+            box-shadow: 0 0 8px rgba(227, 6, 19, 0.4);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px 18px;
+            background: #e30613;
+            border: none;
+            border-radius: 4px;
+            color: #ffffff;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .submit-btn:hover {
+            background: #b8040f;
+            transform: translateY(-1px);
+        }
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status-msg {
+            margin-top: 14px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 700;
+        }
+        .status-success { color: #3ddc84; }
+        .status-error { color: #ff4d4d; }
 
         .side-box {
             background: rgba(255, 255, 255, 0.03);
@@ -325,26 +354,6 @@
             color: #ffffff;
         }
 
-        .cta-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 4px;
-            padding: 11px 16px;
-            background: #e30613;
-            border-radius: 4px;
-            color: #ffffff;
-            font-family: 'Barlow Condensed', sans-serif;
-            font-weight: 700;
-            font-size: 17px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .cta-btn:hover {
-            background: #b8040f;
-        }
-
         .main-footer { margin-top: 24px; padding-bottom: 36px; }
         .footer-simple {
             background: rgba(12, 2, 2, 0.92);
@@ -361,10 +370,10 @@
             .header-grid { grid-template-columns: 1fr; text-align: center; }
             .presenter-cutout { height: auto; margin-bottom: 10px; }
             .on-air-section { max-width: 100%; justify-self: stretch; text-align: left; }
-            .ads-layout { grid-template-columns: 1fr; }
+            .ad-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 650px) {
-            .formats-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
         }
         @media (max-width: 600px) {
             .main-wrapper { padding: 22px 16px 32px 16px; }
@@ -474,78 +483,85 @@
     </nav>
 
     <main class="container main-wrapper">
-        <h1 class="page-title">REKLAMA V RÁDIU</h1>
-        <p class="page-subtitle">Zviditelněte svou značku, akci nebo produkt u fanoušků devadesátek a poctivé hudby.</p>
+        <h1 class="page-title">REKLAMA V RÁDIU – ŽÁDOST O REKLAMNÍ SPOT</h1>
+        <p class="page-subtitle">Vyplňte žádost o zařazení reklamního spotu do vysílání Rádia HitPuklína.</p>
 
-        <div class="ads-layout">
-            <div class="formats-grid">
-                <article class="format-card">
-                    <div class="format-icon"><i class="fas fa-bullhorn"></i></div>
-                    <h2>REKLAMNÍ SPOTY</h2>
-                    <p>Krátká a úderná zvuková sdělení zařazená do běžného vysílání během dne i večera.</p>
-                    <ul class="format-list">
-                        <li><i class="fas fa-check"></i> Standardní délky spotů (např. 15–30 s)</li>
-                        <li><i class="fas fa-check"></i> Opakování v cílených časových blocích</li>
-                        <li><i class="fas fa-check"></i> Možnost produkce / namluvení spotu</li>
-                    </ul>
-                </article>
+        <div class="ad-grid">
+            <div class="ad-card">
+                <form id="adSpotForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="company">Firma / Značka / Projekt *</label>
+                            <input type="text" id="company" name="company" required>
+                        </div>
 
-                <article class="format-card">
-                    <div class="format-icon"><i class="fas fa-microphone-alt"></i></div>
-                    <h2>SPONZORING POŘADŮ</h2>
-                    <p>Spojte svou značku s oblíbenými pořady a bloky Rádia HitPuklína.</p>
-                    <ul class="format-list">
-                        <li><i class="fas fa-check"></i> HitRáno, Odpolední Show nebo HitParáda</li>
-                        <li><i class="fas fa-check"></i> Jukeboxy a tematické speciály</li>
-                        <li><i class="fas fa-check"></i> Úvodní a závěrečné sponzorské vzkazy</li>
-                    </ul>
-                </article>
+                        <div class="form-group">
+                            <label for="contact_name">Kontaktní osoba *</label>
+                            <input type="text" id="contact_name" name="contact_name" required>
+                        </div>
+                    </div>
 
-                <article class="format-card">
-                    <div class="format-icon"><i class="fas fa-trophy"></i></div>
-                    <h2>SOUTĚŽE NA MÍRU</h2>
-                    <p>Zapojte posluchače aktivně prostřednictvím soutěží ve vysílání a na webu.</p>
-                    <ul class="format-list">
-                        <li><i class="fas fa-check"></i> Posluchačské soutěže s cenami partnera</li>
-                        <li><i class="fas fa-check"></i> Zmínky ve vysílání a v novinkách</li>
-                        <li><i class="fas fa-check"></i> Skvělý zásah pro akce, podniky a e-shopy</li>
-                    </ul>
-                </article>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">E-mail *</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
 
-                <article class="format-card">
-                    <div class="format-icon"><i class="fas fa-globe"></i></div>
-                    <h2>WEBOVÁ PREZENTACE</h2>
-                    <p>Doplňte rozhlasové vysílání o viditelnost přímo na webu HitPuklíny.</p>
-                    <ul class="format-list">
-                        <li><i class="fas fa-check"></i> Partnerské umístění a propagační bloky</li>
-                        <li><i class="fas fa-check"></i> Proklik na váš web, událost nebo e-shop</li>
-                        <li><i class="fas fa-check"></i> Individuální balíčky podle rozpočtu</li>
-                    </ul>
-                </article>
+                        <div class="form-group">
+                            <label for="phone">Telefon</label>
+                            <input type="tel" id="phone" name="phone">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="spot_length">Délka spotu</label>
+                            <select id="spot_length" name="spot_length">
+                                <option value="15 sekund">15 sekund</option>
+                                <option value="20 sekund">20 sekund</option>
+                                <option value="30 sekund">30 sekund</option>
+                                <option value="Dle domluvy">Dle domluvy</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="campaign_period">Období / Termín vysílání *</label>
+                            <input type="text" id="campaign_period" name="campaign_period" placeholder="např. od 1. 1. nebo celý leden" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="budget_or_package">Rozsah / Balíček</label>
+                        <select id="budget_or_package" name="budget_or_package">
+                            <option value="Standardní rotace spotů">Standardní rotace spotů</option>
+                            <option value="Sponzoring pořadu / Jukeboxu">Sponzoring pořadu / Jukeboxu</option>
+                            <option value="Individuální kampaň / Soutěž">Individuální kampaň / Soutěž</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="details">Podrobnosti / Text spotu / Požadavky *</label>
+                        <textarea id="details" name="details" rows="6" placeholder="Uveďte text spotu, požadavek na namluvení nebo další informace..." required></textarea>
+                    </div>
+
+                    <button type="submit" id="adSubmitBtn" class="submit-btn">Odeslat žádost o reklamní spot</button>
+                </form>
+
+                <div id="adStatusMsg" class="status-msg"></div>
             </div>
 
-            <aside class="side-stack">
-                <div class="side-box">
-                    <h2>MÁTE ZÁJEM O INZERCI?</h2>
-                    <p>Napište nám své představy, termín kampaně nebo požadovaný rozsah a připravíme vám nabídku na míru.</p>
-                    <a href="napiste-nam.html" class="cta-btn">
-                        <i class="fas fa-paper-plane"></i> Nezávazně poptat reklamu
-                    </a>
-                    <a href="mailto:radiopuklina@gmail.com" class="side-link-item">
-                        <i class="fas fa-envelope"></i> radiopuklina@gmail.com
-                    </a>
-                </div>
-
-                <div class="side-box">
-                    <h2>PODMÍNKY A KONTAKTY</h2>
-                    <p>Před zadáním kampaně se můžete podívat na obchodní podmínky nebo přímé kontakty.</p>
-                    <a href="obchodni-podminky.html" class="side-link-item">
-                        <i class="fas fa-file-contract"></i> Obchodní podmínky
-                    </a>
-                    <a href="kontakt.html" class="side-link-item">
-                        <i class="fas fa-phone-alt"></i> Kontakt na rádio
-                    </a>
-                </div>
+            <aside class="side-box">
+                <h2>INFORMACE PRO INZADENTY</h2>
+                <p>Žádost odešleme přímo na redakci a obchodní spojení Rádia HitPuklína.</p>
+                <a href="mailto:radiopuklina@gmail.com" class="side-link-item">
+                    <i class="fas fa-envelope"></i> radiopuklina@gmail.com
+                </a>
+                <a href="obchodni-podminky.html" class="side-link-item">
+                    <i class="fas fa-file-contract"></i> Obchodní podmínky
+                </a>
+                <a href="napiste-nam.html" class="side-link-item">
+                    <i class="fas fa-pen"></i> Obecný vzkaz / Napište nám
+                </a>
             </aside>
         </div>
     </main>
@@ -563,6 +579,10 @@
         const PLAYLIST_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCB4dAEzz6N1jsAaQUD6St7y3iqRnLGd1D4oezpKElVWz5ZHHps1imJvpvgwUwOwdryGr2KMksjHJM/pub?gid=0&single=true&output=csv';
         const MIKROFON_2359_PHOTO = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/obrazky/moderatori/_vysila/mikrofon.png';
         const RADIO_PLAYER_URL = 'https://hitpuklina.ismyradio.com/player';
+
+        const AD_EMAILJS_PUBLIC_KEY = 'bbVdLTSGX-4Wmk9hc';
+        const AD_EMAILJS_SERVICE_ID = 'service_ur44lq5';
+        const AD_EMAILJS_TEMPLATE_ID = 'template_509e1su';
 
         function openRadioPopup() {
             const width = 460;
@@ -893,8 +913,65 @@
             }
         }
 
+        function initAdSpotForm() {
+            const form = document.getElementById('adSpotForm');
+            const submitBtn = document.getElementById('adSubmitBtn');
+            const statusMsg = document.getElementById('adStatusMsg');
+            if (!form) return;
+
+            if (typeof emailjs !== 'undefined' && AD_EMAILJS_PUBLIC_KEY) {
+                emailjs.init({ publicKey: AD_EMAILJS_PUBLIC_KEY });
+            }
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                statusMsg.textContent = '';
+                statusMsg.className = 'status-msg';
+
+                const company = document.getElementById('company').value.trim();
+                const contact_name = document.getElementById('contact_name').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const phone = document.getElementById('phone').value.trim();
+                const spot_length = document.getElementById('spot_length').value.trim();
+                const campaign_period = document.getElementById('campaign_period').value.trim();
+                const budget_or_package = document.getElementById('budget_or_package').value.trim();
+                const details = document.getElementById('details').value.trim();
+
+                if (typeof emailjs !== 'undefined') {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Odesílám žádost...';
+
+                    emailjs.send(AD_EMAILJS_SERVICE_ID, AD_EMAILJS_TEMPLATE_ID, {
+                        company: company,
+                        contact_name: contact_name,
+                        email: email,
+                        phone: phone || 'neuveden',
+                        spot_length: spot_length,
+                        campaign_period: campaign_period,
+                        budget_or_package: budget_or_package,
+                        details: details
+                    })
+                        .then(() => {
+                            statusMsg.textContent = 'Žádost o reklamní spot byla úspěšně odeslána!';
+                            statusMsg.classList.add('status-success');
+                            form.reset();
+                        })
+                        .catch((err) => {
+                            console.error('Chyba při odesílání žádosti přes EmailJS:', err);
+                            statusMsg.textContent = 'Nepodařilo se odeslat žádost. Zkuste to prosím znovu.';
+                            statusMsg.classList.add('status-error');
+                        })
+                        .finally(() => {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = 'Odeslat žádost o reklamní spot';
+                        });
+                }
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             initDropdowns();
+            initAdSpotForm();
             loadCurrentProgram();
             loadCurrentSong();
 
