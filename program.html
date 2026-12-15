@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Program rádia HitPuklína | Ty největší pecky z devadesátek!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 16px;
+            color: #ffffff;
+            background-color: #140202;
+            background-image:
+                radial-gradient(circle at 15% 30%, rgba(180, 10, 10, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 85% 60%, rgba(160, 0, 0, 0.4) 0%, transparent 50%),
+                linear-gradient(to bottom, #260303 0%, #0d0101 100%);
+            background-attachment: fixed;
+            line-height: 1.45;
+        }
+        a { text-decoration: none; color: inherit; transition: 0.2s; }
+        .container { max-width: 1140px; margin: 0 auto; padding: 0 15px; }
+
+        .floating-sidebar {
+            position: fixed; left: 0; top: 38%;
+            background: rgba(30, 30, 30, 0.85); border-radius: 0 6px 6px 0;
+            display: flex; flex-direction: column; z-index: 1000;
+            border: 1px solid #333; border-left: none;
+        }
+        .floating-sidebar button {
+            background: none; border: none; color: #ccc;
+            font-size: 20px; padding: 12px 10px; cursor: pointer;
+        }
+        .floating-sidebar button:hover { color: #e30613; }
+
+        .top-utility-bar { padding: 8px 0; font-size: 15px; letter-spacing: 0.3px; }
+        .utility-content { display: flex; justify-content: flex-end; gap: 20px; flex-wrap: wrap; }
+        .utility-content a { color: #e30613; font-weight: 600; }
+        .utility-content a i { color: #ffffff; margin-right: 5px; }
+        .utility-content a:hover { color: #ffffff; }
+
+        .main-header { padding-top: 5px; }
+        .header-grid {
+            display: grid; grid-template-columns: 230px 210px 1fr;
+            align-items: end; gap: 15px;
+        }
+
+        .logo-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-bottom: 10px;
+        }
+        .logo-box img {
+            max-width: 210px;
+            max-height: 195px;
+            width: auto;
+            height: auto;
+            display: block;
+            border-radius: 12px;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.75));
+        }
+
+        .presenter-cutout {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 215px;
+            overflow: hidden;
+        }
+        .presenter-cutout img {
+            display: block;
+            max-width: 100%;
+            max-height: 215px;
+            object-fit: contain;
+        }
+
+        .on-air-section {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+            max-width: 470px;
+            justify-self: end;
+        }
+        .air-box {
+            display: flex; background: rgba(20, 0, 0, 0.78);
+            border: 1px solid #4a0707; border-radius: 4px; overflow: visible;
+        }
+        .air-time {
+            background: #e30613; color: #fff; font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700; font-size: 16px; padding: 6px 12px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; min-width: 68px;
+            min-height: 62px;
+            border-radius: 4px 0 0 4px;
+            transition: transform 0.2s ease;
+        }
+        .air-time hr {
+            width: 100%; border: 0; border-top: 1px dashed rgba(255,255,255,0.5); margin: 3px 0;
+        }
+
+        .air-box.is-2359 .air-time {
+            transform: translateY(-8px);
+            padding-top: 8px;
+            padding-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+        }
+        .air-box.is-2359 .air-time hr.dots-only {
+            border-top: 2px dotted rgba(255, 255, 255, 0.9);
+            margin: 0 0 6px 0;
+        }
+        .air-box.is-2359 .air-time span.time-2359 {
+            font-size: 20px;
+            line-height: 1.1;
+            letter-spacing: 0.5px;
+        }
+
+        .air-info {
+            padding: 6px 14px; font-size: 14px;
+            overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: 1;
+        }
+        .air-title {
+            color: #e30613; font-family: 'Barlow Condensed', sans-serif;
+            font-size: 17px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.4px;
+            overflow: hidden; text-overflow: ellipsis;
+        }
+        .air-subtitle {
+            color: #ccc; font-size: 13px; font-weight: 500; text-transform: uppercase;
+            letter-spacing: 0.3px;
+            overflow: hidden; text-overflow: ellipsis;
+        }
+        .air-track {
+            color: #ffffff; font-size: 13px; font-weight: 500; margin-top: 2px;
+            overflow: hidden; text-overflow: ellipsis;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .red-text {
+            color: #e30613;
+            font-weight: 700;
+        }
+
+        .live-stream-bar {
+            background: #ffffff; color: #e30613; font-weight: 700; font-size: 16px;
+            letter-spacing: 0.4px;
+            padding: 8px 18px; border-radius: 4px 4px 0 0; cursor: pointer;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .live-stream-bar:hover { background: #f0f0f0; }
+
+        .main-nav {
+            background: #111111; border-top: 2px solid #e30613; border-bottom: 1px solid #2a2a2a;
+        }
+        .nav-flex { display: flex; justify-content: flex-start; align-items: center; }
+        .nav-links { list-style: none; display: flex; flex-wrap: wrap; }
+        .nav-links li a {
+            display: block; padding: 12px 15px; font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700; font-size: 16px; letter-spacing: 0.6px; color: #ffffff;
+        }
+        .nav-links li a:hover, .nav-links li a.active { background: #e30613; }
+        .nav-links li a.shop-link { border: 1px solid #e30613; padding: 11px 15px; }
+
+        .main-wrapper {
+            background: rgba(12, 2, 2, 0.92);
+            padding: 32px 32px 44px 32px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        .program-page-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 38px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #ffffff;
+            margin-bottom: 20px;
+        }
+
+        .day-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-width: 520px;
+            margin-bottom: 24px;
+        }
+        .day-tab {
+            background: #6c6c6c;
+            color: #ffffff;
+            border: none;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 0.6px;
+            padding: 8px 18px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: background 0.15s;
+        }
+        .day-tab:hover { background: #8a8a8a; }
+        .day-tab.active { background: #e30613; }
+
+        .program-date-heading {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            margin-bottom: 18px;
+        }
+
+        .changes-section {
+            margin-bottom: 30px;
+            max-width: 760px;
+        }
+        .changes-heading {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #e30613;
+            margin-bottom: 12px;
+        }
+        .changes-box {
+            border: 1px solid #444444;
+            border-radius: 6px;
+            padding: 16px 18px;
+            background: rgba(255, 255, 255, 0.02);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .standard-heading {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #ffffff;
+            margin-bottom: 16px;
+        }
+
+        .schedule-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            max-width: 760px;
+        }
+        .schedule-row {
+            display: grid;
+            grid-template-columns: 62px 1fr 86px;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .slot-time-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .time-badge {
+            background: #4b4b4b;
+            color: #ffffff;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 17px;
+            padding: 5px 10px;
+            border-radius: 3px;
+            min-width: 56px;
+            text-align: center;
+            letter-spacing: 0.4px;
+        }
+        .time-arrow {
+            color: #888888;
+            font-size: 14px;
+            margin: 4px 0;
+        }
+
+        .slot-details { padding-top: 2px; }
+        .slot-header-line {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .slot-show-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 19px;
+            text-transform: uppercase;
+            color: #ffffff;
+            letter-spacing: 0.4px;
+        }
+        .slot-presenter-name {
+            font-size: 17px;
+            font-weight: 500;
+            color: #b5b5b5;
+        }
+        .slot-description {
+            font-size: 16px;
+            color: #a8a8a8;
+            line-height: 1.45;
+        }
+
+        .slot-photo-box {
+            width: 82px;
+            height: 82px;
+            background: #ffffff;
+            border: 2px solid #dcdcdc;
+            padding: 2px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .slot-photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+
+        .program-status-msg {
+            color: #aaaaaa;
+            font-size: 17px;
+            padding: 15px 0;
+        }
+
+        .main-footer { margin-top: 24px; padding-bottom: 36px; }
+        .footer-simple {
+            background: rgba(12, 2, 2, 0.92);
+            border-top: 2px solid #e30613;
+            padding: 20px 28px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #dddddd;
+        }
+
+        @media (max-width: 900px) {
+            .header-grid { grid-template-columns: 1fr; text-align: center; }
+            .presenter-cutout { height: auto; margin-bottom: 10px; }
+            .on-air-section { max-width: 100%; justify-self: stretch; text-align: left; }
+        }
+        @media (max-width: 600px) {
+            .main-wrapper { padding: 22px 16px 32px 16px; }
+            .schedule-row {
+                grid-template-columns: 56px 1fr 68px;
+                gap: 12px;
+            }
+            .slot-photo-box { width: 68px; height: 68px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="floating-sidebar">
+        <button id="float-play-btn" title="Spustit živé vysílání"><i class="fas fa-play-circle"></i></button>
+    </div>
+
+    <div class="top-utility-bar">
+        <div class="container utility-content">
+            <a href="mailto:radiopuklina@gmail.com"><i class="fas fa-envelope"></i> radiopuklina@gmail.com</a>
+            <a href="#"><i class="fas fa-pen"></i> Napište nám</a>
+            <a href="#" id="search-trigger"><i class="fas fa-search"></i> Vyhledávání</a>
+        </div>
+    </div>
+
+    <header class="main-header">
+        <div class="container header-grid">
+            <div class="logo-box">
+                <a href="index.html">
+                    <img src="https://github.com/hitpuklina/hitpuklina/blob/main/data/obrazky/logo/HITPUKLINA.png?raw=true" alt="HitPuklína - Ty největší pecky z devadesátek!">
+                </a>
+            </div>
+            
+            <div class="presenter-cutout">
+                <img id="onair-photo" src="" alt="Moderátor" style="display: none;">
+            </div>
+
+            <div class="on-air-section">
+                <div class="air-box" id="presenter-air-box">
+                    <div class="air-time" id="presenter-time-box">
+                        <span id="onair-from">--:--</span>
+                        <hr id="onair-divider">
+                        <span id="onair-to">--:--</span>
+                    </div>
+                    <div class="air-info">
+                        <div class="air-title"><i class="fas fa-user"></i> <span id="onair-presenter">NAČÍTÁM PROGRAM...</span></div>
+                        <div class="air-subtitle" id="onair-show">HITPUKLÍNA</div>
+                        <div class="air-track" id="next-show-row"><i class="fas fa-angle-double-right"></i> <span id="next-show-name"></span></div>
+                    </div>
+                </div>
+
+                <div class="air-box">
+                    <div class="air-time">
+                        <span id="song-from">--:--</span>
+                        <hr>
+                        <span id="song-to">--:--</span>
+                    </div>
+                    <div class="air-info">
+                        <div class="air-title"><i class="fas fa-play-circle"></i> <span id="song-artist">NAČÍTÁM PLAYLIST...</span></div>
+                        <div class="air-subtitle" id="song-title">HITPUKLÍNA LIVE</div>
+                        <div class="air-track">
+                            <i class="fas fa-angle-double-right"></i>
+                            <span class="red-text" id="next-song-artist"></span> <span id="next-song-title"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="live-stream-bar" id="main-live-btn">
+                    <i class="fas fa-play-circle"></i> Poslouchej HitPuklína živě!
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="container nav-flex">
+            <ul class="nav-links">
+                <li><a href="index.html">HOME</a></li>
+                <li><a href="program.html" class="active">PROGRAM <i class="fas fa-caret-down"></i></a></li>
+                <li><a href="#">NOVINKY / SOUTĚŽE / AKCE <i class="fas fa-caret-down"></i></a></li>
+                <li><a href="#">VIDEO</a></li>
+                <li><a href="#">PLAYLIST</a></li>
+                <li><a href="#" class="shop-link">HIT SHOP</a></li>
+                <li><a href="#">O RÁDIU <i class="fas fa-caret-down"></i></a></li>
+                <li><a href="#">INZERCE <i class="fas fa-caret-down"></i></a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container main-wrapper">
+        <h1 class="program-page-title">PROGRAM RÁDIA HITPUKLÍNA</h1>
+
+        <div class="day-tabs" id="day-tabs">
+            <button type="button" class="day-tab" data-day="PONDĚLÍ">PONDĚLÍ</button>
+            <button type="button" class="day-tab" data-day="ÚTERÝ">ÚTERÝ</button>
+            <button type="button" class="day-tab" data-day="STŘEDA">STŘEDA</button>
+            <button type="button" class="day-tab" data-day="ČTVRTEK">ČTVRTEK</button>
+            <button type="button" class="day-tab" data-day="PÁTEK">PÁTEK</button>
+            <button type="button" class="day-tab" data-day="SOBOTA">SOBOTA</button>
+            <button type="button" class="day-tab" data-day="NEDĚLE">NEDĚLE</button>
+        </div>
+
+        <h2 class="program-date-heading" id="program-date-heading">PROGRAM</h2>
+
+        <div id="program-content">
+            <div class="program-status-msg">Načítám program vysílání...</div>
+        </div>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-simple">
+                Rádio HitPuklína - Ty největší pecky z devadesátek!
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const PROGRAM_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTrf7qr_vr2OVFTYSsqCZCow8n9oAHv-ZgvHfnq-MBPO1AyqkmYXJxT0U9YMfJL_ezuS818QjmzJuJf/pub?gid=0&single=true&output=csv';
+        const PLAYLIST_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCB4dAEzz6N1jsAaQUD6St7y3iqRnLGd1D4oezpKElVWz5ZHHps1imJvpvgwUwOwdryGr2KMksjHJM/pub?gid=0&single=true&output=csv';
+        const MIKROFON_2359_PHOTO = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/obrazky/moderatori/_vysila/mikrofon.png';
+        const FALLBACK_PRESENTER_PHOTO = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/obrazky/moderatori/_vysila/mikrofon.png';
+
+        let cachedProgramRows = [];
+        let selectedDayName = '';
+
+        function parseCSV(text) {
+            const firstLine = text.split(/\r?\n/)[0] || '';
+            const delimiter = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+            const rows = [];
+            let row = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                const nextChar = text[i + 1];
+
+                if (char === '"') {
+                    if (inQuotes && nextChar === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (char === delimiter && !inQuotes) {
+                    row.push(current.trim());
+                    current = '';
+                } else if ((char === '\r' || char === '\n') && !inQuotes) {
+                    if (char === '\r' && nextChar === '\n') i++;
+                    row.push(current.trim());
+                    if (row.some(cell => cell !== '')) rows.push(row);
+                    row = [];
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            if (current !== '' || row.length > 0) {
+                row.push(current.trim());
+                if (row.some(cell => cell !== '')) rows.push(row);
+            }
+            return rows;
+        }
+
+        function formatTimeNoLeadingZero(timeStr) {
+            if (!timeStr) return '--:--';
+            const clean = timeStr.trim();
+            const match = clean.match(/^0?(\d{1,2}):(\d{2})$/);
+            if (!match) return clean;
+            const hours = parseInt(match[1], 10);
+            const minutes = match[2];
+            return `${hours}:${minutes}`;
+        }
+
+        function formatTimeTwoDigitHour(timeStr) {
+            if (!timeStr) return '--:--';
+            const clean = timeStr.trim();
+            const match = clean.match(/^0?(\d{1,2}):(\d{2})$/);
+            if (!match) return clean;
+            const hours = String(parseInt(match[1], 10)).padStart(2, '0');
+            const minutes = match[2];
+            return `${hours}:${minutes}`;
+        }
+
+        function timeToMinutes(timeStr) {
+            if (!timeStr) return 0;
+            const parts = timeStr.split(':');
+            const h = parseInt(parts[0], 10) || 0;
+            const m = parseInt(parts[1], 10) || 0;
+            return h * 60 + m;
+        }
+
+        function isSameCzechDate(csvDateStr, dateObj) {
+            if (!csvDateStr) return false;
+            const clean = csvDateStr.replace(/\s+/g, '');
+            if (clean.includes('.')) {
+                const parts = clean.split('.');
+                if (parts.length < 3) return false;
+                return parseInt(parts[0], 10) === dateObj.getDate() &&
+                       parseInt(parts[1], 10) === (dateObj.getMonth() + 1) &&
+                       parseInt(parts[2], 10) === dateObj.getFullYear();
+            }
+            if (clean.includes('-')) {
+                const parts = clean.split('-');
+                if (parts.length < 3) return false;
+                return parseInt(parts[2], 10) === dateObj.getDate() &&
+                       parseInt(parts[1], 10) === (dateObj.getMonth() + 1) &&
+                       parseInt(parts[0], 10) === dateObj.getFullYear();
+            }
+            return false;
+        }
+
+        function isTimeInSlot(startStr, endStr, currentMinutes) {
+            const startMin = timeToMinutes(startStr);
+            let endMin = timeToMinutes(endStr);
+
+            if (endMin <= startMin) {
+                if (endMin === 0) {
+                    endMin = 24 * 60;
+                } else {
+                    return currentMinutes >= startMin || currentMinutes < endMin;
+                }
+            }
+            return currentMinutes >= startMin && currentMinutes < endMin;
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function getProgramHeadingForDay(dayName) {
+            const dayGenitiveMap = {
+                'PONDĚLÍ': { label: 'PONDĚLÍ', targetDayIdx: 1 },
+                'ÚTERÝ':   { label: 'ÚTERÝ',   targetDayIdx: 2 },
+                'STŘEDA':  { label: 'STŘEDU',  targetDayIdx: 3 },
+                'ČTVRTEK': { label: 'ČTVRTEK', targetDayIdx: 4 },
+                'PÁTEK':   { label: 'PÁTEK',   targetDayIdx: 5 },
+                'SOBOTA':  { label: 'SOBOTU',  targetDayIdx: 6 },
+                'NEDĚLE':  { label: 'NEDĚLI',  targetDayIdx: 0 }
+            };
+
+            const info = dayGenitiveMap[dayName] || { label: dayName, targetDayIdx: 1 };
+            const now = new Date();
+            const currentMondayOffset = (now.getDay() + 6) % 7;
+            const targetMondayOffset = (info.targetDayIdx + 6) % 7;
+
+            const targetDate = new Date(now);
+            targetDate.setDate(now.getDate() - currentMondayOffset + targetMondayOffset);
+
+            const dd = String(targetDate.getDate()).padStart(2, '0');
+            const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+            const yyyy = targetDate.getFullYear();
+
+            return `PROGRAM NA ${info.label} ${dd}.${mm}.${yyyy}`;
+        }
+
+        function buildColumnMap(headerRow) {
+            const norm = (s) => String(s || '').toUpperCase().replace(/\s+/g, '_').trim();
+            const h = (headerRow || []).map(norm);
+
+            const findIdx = (names, fallback) => {
+                for (const name of names) {
+                    const idx = h.indexOf(name);
+                    if (idx !== -1) return idx;
+                }
+                return fallback;
+            };
+
+            return {
+                mode: findIdx(['REŽIM', 'REZIM', 'TYP'], 0),
+                day: findIdx(['DEN'], 1),
+                start: findIdx(['OD_HOD', 'OD', 'ČAS_OD', 'CAS_OD'], 2),
+                end: findIdx(['DO_HOD', 'DO', 'ČAS_DO', 'CAS_DO'], 3),
+                show: findIdx(['POŘAD', 'PORAD', 'NÁZEV_POŘADU', 'NAZEV_PORADU'], 4),
+                presenter: findIdx(['MODERÁTOR', 'MODERATOR'], 5),
+                photo: findIdx(['FOTKA', 'OBRÁZEK', 'OBRAZEK'], 6),
+                desc: findIdx(['POPIS', 'TEXT'], 7),
+                changeStart: findIdx(['ZMĚNA_OD', 'ZMENA_OD', 'ZMĚNA_ČAS_OD', 'ZMENA_CAS_OD'], -1),
+                changeEnd: findIdx(['ZMĚNA_DO', 'ZMENA_DO', 'ZMĚNA_ČAS_DO', 'ZMENA_CAS_DO'], -1),
+                changeShow: findIdx(['ZMĚNA_POŘAD', 'ZMENA_PORAD', 'ZMĚNA_NÁZEV', 'ZMENA_NAZEV'], -1),
+                changePresenter: findIdx(['ZMĚNA_MODERÁTOR', 'ZMENA_MODERATOR', 'ZMĚNA_MODERÁTORŮ', 'ZMENA_MODERATORU'], -1),
+                changePhoto: findIdx(['ZMĚNA_FOTKA', 'ZMENA_FOTKA', 'ZMĚNA_OBRÁZEK', 'ZMENA_OBRAZEK'], -1),
+                changeDesc: findIdx(['ZMĚNA_POPIS', 'ZMENA_POPIS', 'ZMĚNA_TEXT', 'ZMENA_TEXT'], -1)
+            };
+        }
+
+        function renderDaySchedule(dayName) {
+            selectedDayName = dayName;
+
+            document.querySelectorAll('.day-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.day === dayName);
+            });
+
+            document.getElementById('program-date-heading').textContent = getProgramHeadingForDay(dayName);
+
+            const container = document.getElementById('program-content');
+            if (cachedProgramRows.length < 2) {
+                container.innerHTML = '<div class="program-status-msg">Program zatím není k dispozici.</div>';
+                return;
+            }
+
+            const colMap = buildColumnMap(cachedProgramRows[0]);
+
+            const dayRows = cachedProgramRows
+                .slice(1)
+                .filter(cols => (cols[colMap.day] || '').toUpperCase().trim() === dayName);
+
+            const changes = [];
+            const standards = [];
+
+            dayRows.forEach(cols => {
+                const mode = (cols[colMap.mode] || '').toUpperCase().trim();
+                const start = cols[colMap.start] || '';
+                const end = cols[colMap.end] || '';
+                const show = cols[colMap.show] || 'HITPUKLÍNA';
+                const presenter = cols[colMap.presenter] || '';
+                const photo = cols[colMap.photo] || FALLBACK_PRESENTER_PHOTO;
+                const desc = cols[colMap.desc] || '';
+
+                const hasDedicatedChangeCols =
+                    (colMap.changeShow !== -1 && cols[colMap.changeShow]) ||
+                    (colMap.changePresenter !== -1 && cols[colMap.changePresenter]) ||
+                    (colMap.changeStart !== -1 && cols[colMap.changeStart]);
+
+                if (hasDedicatedChangeCols) {
+                    changes.push({
+                        start: (colMap.changeStart !== -1 && cols[colMap.changeStart]) ? cols[colMap.changeStart] : start,
+                        end: (colMap.changeEnd !== -1 && cols[colMap.changeEnd]) ? cols[colMap.changeEnd] : end,
+                        show: (colMap.changeShow !== -1 && cols[colMap.changeShow]) ? cols[colMap.changeShow] : show,
+                        presenter: (colMap.changePresenter !== -1 && cols[colMap.changePresenter]) ? cols[colMap.changePresenter] : presenter,
+                        photo: (colMap.changePhoto !== -1 && cols[colMap.changePhoto]) ? cols[colMap.changePhoto] : photo,
+                        desc: (colMap.changeDesc !== -1 && cols[colMap.changeDesc]) ? cols[colMap.changeDesc] : desc
+                    });
+                }
+
+                if (mode === 'ZMĚNA' || mode === 'ZMENA') {
+                    changes.push({ start, end, show, presenter, photo, desc });
+                } else {
+                    standards.push({ start, end, show, presenter, photo, desc });
+                }
+            });
+
+            standards.sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+            changes.sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+            if (changes.length === 0 && standards.length === 0) {
+                container.innerHTML = '<div class="program-status-msg">Pro tento den zatím nejsou v tabulce žádné pořady.</div>';
+                return;
+            }
+
+            let html = '';
+
+            if (changes.length > 0) {
+                html += `
+                    <section class="changes-section">
+                        <div class="changes-heading">ZMĚNY VE VYSÍLACÍM SCHÉMATU</div>
+                        <div class="changes-box">
+                            ${changes.map(item => `
+                                <div class="schedule-row">
+                                    <div class="slot-time-col">
+                                        <span class="time-badge">${escapeHTML(formatTimeTwoDigitHour(item.start))}</span>
+                                        <i class="fas fa-arrow-down time-arrow"></i>
+                                        <span class="time-badge">${escapeHTML(formatTimeTwoDigitHour(item.end))}</span>
+                                    </div>
+                                    <div class="slot-details">
+                                        <div class="slot-header-line">
+                                            <span class="slot-show-title">${escapeHTML(item.show)}</span>
+                                            <span class="slot-presenter-name">${escapeHTML(item.presenter)}</span>
+                                        </div>
+                                        ${item.desc ? `<p class="slot-description">${escapeHTML(item.desc)}</p>` : ''}
+                                    </div>
+                                    <div class="slot-photo-box">
+                                        <img src="${escapeHTML(item.photo)}" alt="${escapeHTML(item.presenter || item.show)}">
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                    <div class="standard-heading">STANDARDNÍ VYSÍLACÍ SCHÉMA</div>
+                `;
+            }
+
+            html += `<div class="schedule-list">`;
+            html += standards.map(item => `
+                <div class="schedule-row">
+                    <div class="slot-time-col">
+                        <span class="time-badge">${escapeHTML(formatTimeTwoDigitHour(item.start))}</span>
+                    </div>
+                    <div class="slot-details">
+                        <div class="slot-header-line">
+                            <span class="slot-show-title">${escapeHTML(item.show)}</span>
+                            <span class="slot-presenter-name">${escapeHTML(item.presenter)}</span>
+                        </div>
+                        ${item.desc ? `<p class="slot-description">${escapeHTML(item.desc)}</p>` : ''}
+                    </div>
+                    <div class="slot-photo-box">
+                        <img src="${escapeHTML(item.photo)}" alt="${escapeHTML(item.presenter || item.show)}">
+                    </div>
+                </div>
+            `).join('');
+            html += `</div>`;
+
+            container.innerHTML = html;
+        }
+
+        async function loadCurrentProgram() {
+            const now = new Date();
+            const isExact2359 = now.getHours() === 23 && now.getMinutes() === 59;
+
+            const airBoxEl = document.getElementById('presenter-air-box');
+            const fromEl = document.getElementById('onair-from');
+            const dividerEl = document.getElementById('onair-divider');
+            const toEl = document.getElementById('onair-to');
+            const presenterEl = document.getElementById('onair-presenter');
+            const showEl = document.getElementById('onair-show');
+            const nextShowRowEl = document.getElementById('next-show-row');
+            const nextShowNameEl = document.getElementById('next-show-name');
+            const photoEl = document.getElementById('onair-photo');
+
+            try {
+                const sep = PROGRAM_CSV_URL.includes('?') ? '&' : '?';
+                const response = await fetch(`${PROGRAM_CSV_URL}${sep}t=${Date.now()}&r=${Math.random().toString(36).slice(2, 8)}`, { cache: 'no-store' });
+                const csvText = await response.text();
+                const rows = parseCSV(csvText);
+                cachedProgramRows = rows;
+
+                const daysCZ = ['NEDĚLE', 'PONDĚLÍ', 'ÚTERÝ', 'STŘEDA', 'ČTVRTEK', 'PÁTEK', 'SOBOTA'];
+                const currentDay = daysCZ[now.getDay()];
+
+                if (!selectedDayName) {
+                    selectedDayName = currentDay;
+                }
+                renderDaySchedule(selectedDayName);
+
+                if (isExact2359) {
+                    airBoxEl.classList.add('is-2359');
+                    fromEl.textContent = '';
+                    fromEl.style.display = 'none';
+                    dividerEl.className = 'dots-only';
+                    toEl.textContent = '23:59';
+                    toEl.className = 'time-2359';
+                    toEl.style.display = 'block';
+
+                    presenterEl.textContent = 'AUTOMAT';
+                    showEl.textContent = 'TO NEJLEPŠÍ OD 90.LET';
+                    nextShowRowEl.style.display = 'none';
+
+                    photoEl.src = MIKROFON_2359_PHOTO;
+                    photoEl.alt = 'AUTOMAT';
+                    photoEl.style.display = 'block';
+                    return;
+                }
+
+                airBoxEl.classList.remove('is-2359');
+                fromEl.style.display = 'block';
+                dividerEl.className = '';
+                toEl.className = '';
+                toEl.style.display = 'block';
+                nextShowRowEl.style.display = 'block';
+
+                if (rows.length < 2) return;
+                const colMap = buildColumnMap(rows[0]);
+                const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+                let changeIndex = -1;
+                let standardIndex = -1;
+
+                for (let i = 1; i < rows.length; i++) {
+                    const cols = rows[i];
+                    const mode = (cols[colMap.mode] || '').toUpperCase().trim();
+                    const rowDay = (cols[colMap.day] || '').toUpperCase().trim();
+                    if (rowDay !== currentDay) continue;
+
+                    if (isTimeInSlot(cols[colMap.start], cols[colMap.end], currentMinutes)) {
+                        if (mode === 'ZMĚNA' || mode === 'ZMENA') {
+                            changeIndex = i;
+                            break;
+                        }
+                        if (standardIndex === -1) {
+                            standardIndex = i;
+                        }
+                    }
+                }
+
+                let activeIndex = changeIndex !== -1 ? changeIndex : standardIndex;
+
+                if (activeIndex === -1) {
+                    const foundToday = rows.findIndex((r, idx) => idx > 0 && (r[colMap.day] || '').toUpperCase().trim() === currentDay);
+                    activeIndex = foundToday !== -1 ? foundToday : 1;
+                }
+
+                const activeSlot = rows[activeIndex];
+                if (activeSlot) {
+                    fromEl.textContent = formatTimeNoLeadingZero(activeSlot[colMap.start]);
+                    toEl.textContent = formatTimeNoLeadingZero(activeSlot[colMap.end]);
+                    showEl.textContent = activeSlot[colMap.show] || 'HITPUKLÍNA';
+                    presenterEl.textContent = activeSlot[colMap.presenter] || 'HUDBA NONSTOP';
+
+                    let nextSlot = null;
+                    for (let j = activeIndex + 1; j < rows.length; j++) {
+                        if ((rows[j][colMap.day] || '').toUpperCase().trim() === (activeSlot[colMap.day] || '').toUpperCase().trim()) {
+                            nextSlot = rows[j];
+                            break;
+                        }
+                    }
+                    if (!nextSlot && rows[activeIndex + 1]) {
+                        nextSlot = rows[activeIndex + 1];
+                    }
+                    nextShowNameEl.textContent = nextSlot ? (nextSlot[colMap.show] || '') : '';
+
+                    const photoUrl = activeSlot[colMap.photo];
+                    if (photoUrl) {
+                        photoEl.src = photoUrl;
+                        photoEl.alt = activeSlot[colMap.presenter] || 'Moderátor';
+                        photoEl.style.display = 'block';
+                    }
+                }
+            } catch (error) {
+                console.error('Chyba při načítání programu:', error);
+                presenterEl.textContent = 'HITPUKLÍNA LIVE';
+                document.getElementById('program-content').innerHTML = '<div class="program-status-msg">Nepodařilo se načíst program vysílání.</div>';
+            }
+        }
+
+        async function loadCurrentSong() {
+            const songFromEl = document.getElementById('song-from');
+            const songToEl = document.getElementById('song-to');
+            const songArtistEl = document.getElementById('song-artist');
+            const songTitleEl = document.getElementById('song-title');
+            const nextSongArtistEl = document.getElementById('next-song-artist');
+            const nextSongTitleEl = document.getElementById('next-song-title');
+
+            try {
+                const sep = PLAYLIST_CSV_URL.includes('?') ? '&' : '?';
+                const response = await fetch(`${PLAYLIST_CSV_URL}${sep}t=${Date.now()}&r=${Math.random().toString(36).slice(2, 8)}`, { cache: 'no-store' });
+                const csvText = await response.text();
+                const rows = parseCSV(csvText);
+                if (rows.length < 2) return;
+
+                const now = new Date();
+                const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+                const dataRows = rows.slice(1).filter(cols => cols[2] || cols[3]);
+                const todayRows = dataRows.filter(cols => isSameCzechDate(cols[4], now));
+                const sourceRows = todayRows.length > 0 ? todayRows : dataRows;
+
+                const items = sourceRows
+                    .map(cols => {
+                        const startMin = timeToMinutes(cols[0]);
+                        let endMin = timeToMinutes(cols[1]);
+                        if (endMin === 0 && startMin > 0) endMin = 24 * 60;
+                        return { cols, startMin, endMin };
+                    })
+                    .sort((a, b) => a.startMin - b.startMin);
+
+                if (items.length === 0) return;
+
+                let currentIdx = -1;
+                let finishingIdx = -1;
+
+                for (let i = 0; i < items.length; i++) {
+                    const item = items[i];
+                    if (currentMinutes === item.endMin) {
+                        finishingIdx = i;
+                    }
+                    if (currentMinutes >= item.startMin && currentMinutes < item.endMin) {
+                        currentIdx = i;
+                    }
+                }
+
+                if (finishingIdx !== -1) {
+                    const finishedItem = items[finishingIdx];
+                    const nextItem = items[finishingIdx + 1];
+
+                    songFromEl.textContent = '';
+                    songToEl.textContent = '';
+                    songArtistEl.textContent = 'Rádio HitPuklína';
+                    songTitleEl.textContent = 'To nejlepší od Puklínských let';
+
+                    if (nextItem) {
+                        nextSongArtistEl.textContent = nextItem.cols[2] || '';
+                        nextSongTitleEl.textContent = nextItem.cols[3] || '';
+                    } else {
+                        nextSongArtistEl.textContent = finishedItem.cols[5] || '';
+                        nextSongTitleEl.textContent = finishedItem.cols[6] || '';
+                    }
+                    return;
+                }
+
+                if (currentIdx === -1) {
+                    currentIdx = items.findIndex(item => item.startMin > currentMinutes);
+                }
+                if (currentIdx === -1) {
+                    currentIdx = items.length - 1;
+                }
+
+                const activeItem = items[currentIdx];
+                const nextItem = items[currentIdx + 1];
+
+                songFromEl.textContent = formatTimeNoLeadingZero(activeItem.cols[0]);
+                songToEl.textContent = formatTimeNoLeadingZero(activeItem.cols[1]);
+                songArtistEl.textContent = activeItem.cols[2] || 'HITPUKLÍNA';
+                songTitleEl.textContent = activeItem.cols[3] || 'HRAJEME PRO VÁS';
+
+                if (nextItem) {
+                    nextSongArtistEl.textContent = nextItem.cols[2] || '';
+                    nextSongTitleEl.textContent = nextItem.cols[3] || '';
+                } else {
+                    nextSongArtistEl.textContent = activeItem.cols[5] || '';
+                    nextSongTitleEl.textContent = activeItem.cols[6] || '';
+                }
+            } catch (error) {
+                console.error('Chyba při načítání playlistu:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.day-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    renderDaySchedule(btn.dataset.day);
+                });
+            });
+
+            loadCurrentProgram();
+            loadCurrentSong();
+
+            setInterval(() => {
+                loadCurrentProgram();
+                loadCurrentSong();
+            }, 60000);
+
+            [document.getElementById('main-live-btn'), document.getElementById('float-play-btn')].forEach(btn => {
+                btn.addEventListener('click', () => {
+                    alert('Spouštím živé vysílání rádia HitPuklína!');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
