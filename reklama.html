@@ -484,7 +484,7 @@
 
     <main class="container main-wrapper">
         <h1 class="page-title">REKLAMA V RÁDIU – ŽÁDOST O REKLAMNÍ SPOT</h1>
-        <p class="page-subtitle">Vyplňte žádost o zařazení reklamního spotu do vysílání Rádia HitPuklína.</p>
+        <p class="page-subtitle">Soukromá poptávka na zařazení reklamního spotu do vysílání Rádia HitPuklína (nejde do vysílání).</p>
 
         <div class="ad-grid">
             <div class="ad-card">
@@ -544,15 +544,15 @@
                         <textarea id="details" name="details" rows="6" placeholder="Uveďte text spotu, požadavek na namluvení nebo další informace..." required></textarea>
                     </div>
 
-                    <button type="submit" id="adSubmitBtn" class="submit-btn">Odeslat žádost o reklamní spot</button>
+                    <button type="submit" id="adSubmitBtn" class="submit-btn">Odeslat soukromou žádost o spot</button>
                 </form>
 
                 <div id="adStatusMsg" class="status-msg"></div>
             </div>
 
             <aside class="side-box">
-                <h2>INFORMACE PRO INZADENTY</h2>
-                <p>Žádost odešleme přímo na redakci a obchodní spojení Rádia HitPuklína.</p>
+                <h2>SOUKROMÁ INZERTNÍ POPTÁVKA</h2>
+                <p>Žádost o reklamní spot nejde do vysílání. Zpracováváme ji soukromě přes e-mail pro obchodní domluvu a nacenění.</p>
                 <a href="mailto:radiopuklina@gmail.com" class="side-link-item">
                     <i class="fas fa-envelope"></i> radiopuklina@gmail.com
                 </a>
@@ -560,7 +560,7 @@
                     <i class="fas fa-file-contract"></i> Obchodní podmínky
                 </a>
                 <a href="napiste-nam.html" class="side-link-item">
-                    <i class="fas fa-pen"></i> Obecný vzkaz / Napište nám
+                    <i class="fas fa-pen"></i> Napsat vzkaz nebo dotaz
                 </a>
             </aside>
         </div>
@@ -939,9 +939,11 @@
 
                 if (typeof emailjs !== 'undefined') {
                     submitBtn.disabled = true;
-                    submitBtn.textContent = 'Odesílám žádost...';
+                    submitBtn.textContent = 'Odesílám soukromou žádost...';
 
                     emailjs.send(AD_EMAILJS_SERVICE_ID, AD_EMAILJS_TEMPLATE_ID, {
+                        request_type: 'Soukromá poptávka na reklamní spot',
+                        visibility: 'Soukromé – nevysílat',
                         company: company,
                         contact_name: contact_name,
                         email: email,
@@ -952,7 +954,7 @@
                         details: details
                     })
                         .then(() => {
-                            statusMsg.textContent = 'Žádost o reklamní spot byla úspěšně odeslána!';
+                            statusMsg.textContent = 'Soukromá žádost o reklamní spot byla úspěšně odeslána!';
                             statusMsg.classList.add('status-success');
                             form.reset();
                         })
@@ -963,7 +965,7 @@
                         })
                         .finally(() => {
                             submitBtn.disabled = false;
-                            submitBtn.textContent = 'Odeslat žádost o reklamní spot';
+                            submitBtn.textContent = 'Odeslat soukromou žádost o spot';
                         });
                 }
             });
