@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reklama v rádiu | Rádio HitPuklína</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 16px;
+            color: #ffffff;
+            background-color: #140202;
+            background-image:
+                radial-gradient(circle at 15% 30%, rgba(180, 10, 10, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 85% 60%, rgba(160, 0, 0, 0.4) 0%, transparent 50%),
+                linear-gradient(to bottom, #260303 0%, #0d0101 100%);
+            background-attachment: fixed;
+            line-height: 1.45;
+        }
+        a { text-decoration: none; color: inherit; transition: 0.2s; }
+        .container { max-width: 1140px; margin: 0 auto; padding: 0 15px; }
+
+        .floating-sidebar {
+            position: fixed; left: 0; top: 38%;
+            background: rgba(30, 30, 30, 0.85); border-radius: 0 6px 6px 0;
+            display: flex; flex-direction: column; z-index: 1000;
+            border: 1px solid #333; border-left: none;
+        }
+        .floating-sidebar button {
+            background: none; border: none; color: #ccc;
+            font-size: 20px; padding: 12px 10px; cursor: pointer;
+        }
+        .floating-sidebar button:hover { color: #e30613; }
+
+        .top-utility-bar { padding: 8px 0; font-size: 15px; letter-spacing: 0.3px; }
+        .utility-content { display: flex; justify-content: flex-end; gap: 20px; flex-wrap: wrap; }
+        .utility-content a { color: #e30613; font-weight: 600; }
+        .utility-content a i { color: #ffffff; margin-right: 5px; }
+        .utility-content a:hover { color: #ffffff; }
+
+        .main-header { padding-top: 5px; }
+        .header-grid {
+            display: grid; grid-template-columns: 230px 210px 1fr;
+            align-items: end; gap: 15px;
+        }
+
+        .logo-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-bottom: 10px;
+        }
+        .logo-box img {
+            max-width: 210px;
+            max-height: 195px;
+            width: auto;
+            height: auto;
+            display: block;
+            border-radius: 12px;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.75));
+        }
+
+        .presenter-cutout {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 215px;
+            overflow: hidden;
+        }
+        .presenter-cutout img {
+            display: block;
+            max-width: 100%;
+            max-height: 215px;
+            object-fit: contain;
+        }
+
+        .on-air-section {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+            max-width: 470px;
+            justify-self: end;
+        }
+        .air-box {
+            display: flex; background: rgba(20, 0, 0, 0.78);
+            border: 1px solid #4a0707; border-radius: 4px; overflow: visible;
+        }
+        .air-time {
+            background: #e30613; color: #fff; font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700; font-size: 16px; padding: 6px 12px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; min-width: 68px;
+            min-height: 62px;
+            border-radius: 4px 0 0 4px;
+            transition: transform 0.2s ease;
+        }
+        .air-time hr {
+            width: 100%; border: 0; border-top: 1px dashed rgba(255,255,255,0.5); margin: 3px 0;
+        }
+
+        .air-box.is-2359 .air-time {
+            transform: translateY(-8px);
+            padding-top: 8px;
+            padding-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+        }
+        .air-box.is-2359 .air-time hr.dots-only {
+            border-top: 2px dotted rgba(255, 255, 255, 0.9);
+            margin: 0 0 6px 0;
+        }
+        .air-box.is-2359 .air-time span.time-2359 {
+            font-size: 20px;
+            line-height: 1.1;
+            letter-spacing: 0.5px;
+        }
+
+        .air-info {
+            padding: 6px 14px; font-size: 14px;
+            overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: 1;
+        }
+        .air-title {
+            color: #e30613; font-family: 'Barlow Condensed', sans-serif;
+            font-size: 17px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.4px;
+            overflow: hidden; text-overflow: ellipsis;
+        }
+        .air-subtitle {
+            color: #ccc; font-size: 13px; font-weight: 500; text-transform: uppercase;
+            letter-spacing: 0.3px;
+            overflow: hidden; text-overflow: ellipsis;
+        }
+        .air-track {
+            color: #ffffff; font-size: 13px; font-weight: 500; margin-top: 2px;
+            overflow: hidden; text-overflow: ellipsis;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .red-text {
+            color: #e30613;
+            font-weight: 700;
+        }
+
+        .live-stream-bar {
+            background: #ffffff; color: #e30613; font-weight: 700; font-size: 16px;
+            letter-spacing: 0.4px;
+            padding: 8px 18px; border-radius: 4px 4px 0 0; cursor: pointer;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .live-stream-bar:hover { background: #f0f0f0; }
+
+        .main-nav {
+            background: #111111; border-top: 2px solid #e30613; border-bottom: 1px solid #2a2a2a;
+            position: relative; z-index: 500;
+        }
+        .nav-flex { display: flex; justify-content: flex-start; align-items: center; }
+        .nav-links { list-style: none; display: flex; flex-wrap: wrap; align-items: center; }
+        .nav-links > li { position: relative; }
+        .nav-links > li > a {
+            display: block; padding: 12px 18px; font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700; font-size: 16px; letter-spacing: 0.6px; color: #ffffff;
+            text-transform: uppercase;
+        }
+        .nav-links > li > a:hover,
+        .nav-links > li > a.active,
+        .nav-links > li.open > a {
+            background: #e30613;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            min-width: 230px;
+            background: #181818;
+            border: 1px solid #4a0707;
+            border-top: 2px solid #e30613;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
+            list-style: none;
+            z-index: 900;
+        }
+        @media (hover: hover) {
+            .nav-links > li.has-dropdown:hover .dropdown-menu {
+                display: block;
+            }
+        }
+        .nav-links > li.has-dropdown.open .dropdown-menu {
+            display: block;
+        }
+        .dropdown-menu li a {
+            display: block;
+            padding: 10px 16px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: 0.4px;
+            color: #eeeeee;
+            border-bottom: 1px solid #262626;
+        }
+        .dropdown-menu li:last-child a {
+            border-bottom: none;
+        }
+        .dropdown-menu li a:hover {
+            background: #e30613;
+            color: #ffffff;
+        }
+
+        .main-wrapper {
+            background: rgba(12, 2, 2, 0.92);
+            padding: 32px 32px 48px 32px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        .page-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 38px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+        .page-subtitle {
+            font-size: 19px;
+            color: #cccccc;
+            margin-bottom: 28px;
+        }
+
+        .ads-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .formats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .format-card {
+            background: #1c0505;
+            border: 1px solid #571212;
+            border-top: 3px solid #e30613;
+            border-radius: 6px;
+            padding: 22px 20px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .format-icon {
+            font-size: 24px;
+            color: #e30613;
+        }
+        .format-card h2 {
+            font-size: 22px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+        }
+        .format-card p {
+            font-size: 16px;
+            color: #dddddd;
+        }
+        .format-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 4px;
+            font-size: 16px;
+            color: #cccccc;
+        }
+        .format-list li i {
+            color: #e30613;
+            margin-right: 7px;
+            font-size: 14px;
+        }
+
+        .side-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .side-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid #3c0a0a;
+            border-left: 4px solid #e30613;
+            border-radius: 4px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .side-box h2 {
+            font-size: 22px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #ffffff;
+        }
+        .side-box p {
+            font-size: 16px;
+            color: #cccccc;
+        }
+        .side-link-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 17px;
+            font-weight: 600;
+            color: #e30613;
+        }
+        .side-link-item i {
+            color: #ffffff;
+        }
+        .side-link-item:hover {
+            color: #ffffff;
+        }
+
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 4px;
+            padding: 11px 16px;
+            background: #e30613;
+            border-radius: 4px;
+            color: #ffffff;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 17px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .cta-btn:hover {
+            background: #b8040f;
+        }
+
+        .main-footer { margin-top: 24px; padding-bottom: 36px; }
+        .footer-simple {
+            background: rgba(12, 2, 2, 0.92);
+            border-top: 2px solid #e30613;
+            padding: 20px 28px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #dddddd;
+        }
+
+        @media (max-width: 900px) {
+            .header-grid { grid-template-columns: 1fr; text-align: center; }
+            .presenter-cutout { height: auto; margin-bottom: 10px; }
+            .on-air-section { max-width: 100%; justify-self: stretch; text-align: left; }
+            .ads-layout { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 650px) {
+            .formats-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .main-wrapper { padding: 22px 16px 32px 16px; }
+            .dropdown-menu { position: static; width: 100%; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="floating-sidebar">
+        <button id="float-play-btn" title="Otevřít přehrávač HitPuklíny"><i class="fas fa-play-circle"></i></button>
+    </div>
+
+    <div class="top-utility-bar">
+        <div class="container utility-content">
+            <a href="mailto:radiopuklina@gmail.com"><i class="fas fa-envelope"></i> radiopuklina@gmail.com</a>
+            <a href="napiste-nam.html"><i class="fas fa-pen"></i> Napište nám</a>
+            <a href="#" id="search-trigger"><i class="fas fa-search"></i> Vyhledávání</a>
+        </div>
+    </div>
+
+    <header class="main-header">
+        <div class="container header-grid">
+            <div class="logo-box">
+                <a href="index.html">
+                    <img src="https://github.com/hitpuklina/hitpuklina/blob/main/data/obrazky/logo/HITPUKLINA.png?raw=true" alt="HitPuklína - Ty největší pecky z devadesátek!">
+                </a>
+            </div>
+
+            <div class="presenter-cutout">
+                <img id="onair-photo" src="" alt="Moderátor" style="display: none;">
+            </div>
+
+            <div class="on-air-section">
+                <div class="air-box" id="presenter-air-box">
+                    <div class="air-time" id="presenter-time-box">
+                        <span id="onair-from">--:--</span>
+                        <hr id="onair-divider">
+                        <span id="onair-to">--:--</span>
+                    </div>
+                    <div class="air-info">
+                        <div class="air-title"><i class="fas fa-user"></i> <span id="onair-presenter">NAČÍTÁM PROGRAM...</span></div>
+                        <div class="air-subtitle" id="onair-show">HITPUKLÍNA</div>
+                        <div class="air-track" id="next-show-row"><i class="fas fa-angle-double-right"></i> <span id="next-show-name"></span></div>
+                    </div>
+                </div>
+
+                <div class="air-box">
+                    <div class="air-time">
+                        <span id="song-from">--:--</span>
+                        <hr>
+                        <span id="song-to">--:--</span>
+                    </div>
+                    <div class="air-info">
+                        <div class="air-title"><i class="fas fa-play-circle"></i> <span id="song-artist">NAČÍTÁM PLAYLIST...</span></div>
+                        <div class="air-subtitle" id="song-title">HITPUKLÍNA LIVE</div>
+                        <div class="air-track">
+                            <i class="fas fa-angle-double-right"></i>
+                            <span class="red-text" id="next-song-artist"></span> <span id="next-song-title"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="live-stream-bar" id="main-live-btn">
+                    <i class="fas fa-play-circle"></i> Poslouchej ty nejlepší devadesátky
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="container nav-flex">
+            <ul class="nav-links">
+                <li><a href="index.html">HOME</a></li>
+                <li class="has-dropdown">
+                    <a href="program.html">PROGRAM <i class="fas fa-caret-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="program.html?porad=hitparada#porad-hitparada">HitParáda</a></li>
+                        <li><a href="program.html?porad=hitrano#porad-hitrano">HitRáno</a></li>
+                        <li><a href="program.html?porad=odpoledni-show#porad-odpoledni-show">Odpolední Show</a></li>
+                        <li><a href="program.html?porad=trance-puklina#porad-trance-puklina">Trance Puklína</a></li>
+                        <li><a href="program.html?porad=jukeboxy#porad-jukeboxy">Jukeboxy</a></li>
+                        <li><a href="program.html?porad=nocni-jukeboxy#porad-nocni-jukeboxy">Noční Jukeboxy</a></li>
+                        <li><a href="program.html?porad=best-of-puklinium#porad-best-of-puklinium">Best Of Puklínium</a></li>
+                        <li><a href="program.html?porad=hitpuklina-dopoledne#porad-hitpuklina-dopoledne">HitPuklína dopoledne</a></li>
+                    </ul>
+                </li>
+                <li><a href="index.html#novinky-souteze">NOVINKY / SOUTĚŽE</a></li>
+                <li class="has-dropdown">
+                    <a href="tym.html">O RÁDIU <i class="fas fa-caret-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="tym.html">Tým</a></li>
+                        <li><a href="kontakt.html">Kontakt</a></li>
+                        <li><a href="ke-stazeni.html">Ke stažení</a></li>
+                        <li><a href="napiste-nam.html">Napište nám</a></li>
+                    </ul>
+                </li>
+                <li class="has-dropdown">
+                    <a href="obchodni-podminky.html" class="active">INZERCE <i class="fas fa-caret-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="obchodni-podminky.html">Obchodní podmínky</a></li>
+                        <li><a href="reklama.html">Reklama v rádiu</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container main-wrapper">
+        <h1 class="page-title">REKLAMA V RÁDIU</h1>
+        <p class="page-subtitle">Zviditelněte svou značku, akci nebo produkt u fanoušků devadesátek a poctivé hudby.</p>
+
+        <div class="ads-layout">
+            <div class="formats-grid">
+                <article class="format-card">
+                    <div class="format-icon"><i class="fas fa-bullhorn"></i></div>
+                    <h2>REKLAMNÍ SPOTY</h2>
+                    <p>Krátká a úderná zvuková sdělení zařazená do běžného vysílání během dne i večera.</p>
+                    <ul class="format-list">
+                        <li><i class="fas fa-check"></i> Standardní délky spotů (např. 15–30 s)</li>
+                        <li><i class="fas fa-check"></i> Opakování v cílených časových blocích</li>
+                        <li><i class="fas fa-check"></i> Možnost produkce / namluvení spotu</li>
+                    </ul>
+                </article>
+
+                <article class="format-card">
+                    <div class="format-icon"><i class="fas fa-microphone-alt"></i></div>
+                    <h2>SPONZORING POŘADŮ</h2>
+                    <p>Spojte svou značku s oblíbenými pořady a bloky Rádia HitPuklína.</p>
+                    <ul class="format-list">
+                        <li><i class="fas fa-check"></i> HitRáno, Odpolední Show nebo HitParáda</li>
+                        <li><i class="fas fa-check"></i> Jukeboxy a tematické speciály</li>
+                        <li><i class="fas fa-check"></i> Úvodní a závěrečné sponzorské vzkazy</li>
+                    </ul>
+                </article>
+
+                <article class="format-card">
+                    <div class="format-icon"><i class="fas fa-trophy"></i></div>
+                    <h2>SOUTĚŽE NA MÍRU</h2>
+                    <p>Zapojte posluchače aktivně prostřednictvím soutěží ve vysílání a na webu.</p>
+                    <ul class="format-list">
+                        <li><i class="fas fa-check"></i> Posluchačské soutěže s cenami partnera</li>
+                        <li><i class="fas fa-check"></i> Zmínky ve vysílání a v novinkách</li>
+                        <li><i class="fas fa-check"></i> Skvělý zásah pro akce, podniky a e-shopy</li>
+                    </ul>
+                </article>
+
+                <article class="format-card">
+                    <div class="format-icon"><i class="fas fa-globe"></i></div>
+                    <h2>WEBOVÁ PREZENTACE</h2>
+                    <p>Doplňte rozhlasové vysílání o viditelnost přímo na webu HitPuklíny.</p>
+                    <ul class="format-list">
+                        <li><i class="fas fa-check"></i> Partnerské umístění a propagační bloky</li>
+                        <li><i class="fas fa-check"></i> Proklik na váš web, událost nebo e-shop</li>
+                        <li><i class="fas fa-check"></i> Individuální balíčky podle rozpočtu</li>
+                    </ul>
+                </article>
+            </div>
+
+            <aside class="side-stack">
+                <div class="side-box">
+                    <h2>MÁTE ZÁJEM O INZERCI?</h2>
+                    <p>Napište nám své představy, termín kampaně nebo požadovaný rozsah a připravíme vám nabídku na míru.</p>
+                    <a href="napiste-nam.html" class="cta-btn">
+                        <i class="fas fa-paper-plane"></i> Nezávazně poptat reklamu
+                    </a>
+                    <a href="mailto:radiopuklina@gmail.com" class="side-link-item">
+                        <i class="fas fa-envelope"></i> radiopuklina@gmail.com
+                    </a>
+                </div>
+
+                <div class="side-box">
+                    <h2>PODMÍNKY A KONTAKTY</h2>
+                    <p>Před zadáním kampaně se můžete podívat na obchodní podmínky nebo přímé kontakty.</p>
+                    <a href="obchodni-podminky.html" class="side-link-item">
+                        <i class="fas fa-file-contract"></i> Obchodní podmínky
+                    </a>
+                    <a href="kontakt.html" class="side-link-item">
+                        <i class="fas fa-phone-alt"></i> Kontakt na rádio
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-simple">
+                Rádio HitPuklína - Ty největší pecky z devadesátek!
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const PROGRAM_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTrf7qr_vr2OVFTYSsqCZCow8n9oAHv-ZgvHfnq-MBPO1AyqkmYXJxT0U9YMfJL_ezuS818QjmzJuJf/pub?gid=0&single=true&output=csv';
+        const PLAYLIST_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCB4dAEzz6N1jsAaQUD6St7y3iqRnLGd1D4oezpKElVWz5ZHHps1imJvpvgwUwOwdryGr2KMksjHJM/pub?gid=0&single=true&output=csv';
+        const MIKROFON_2359_PHOTO = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/obrazky/moderatori/_vysila/mikrofon.png';
+        const RADIO_PLAYER_URL = 'https://hitpuklina.ismyradio.com/player';
+
+        function openRadioPopup() {
+            const width = 460;
+            const height = 640;
+            const left = Math.max(0, Math.round((window.screen.width - width) / 2));
+            const top = Math.max(0, Math.round((window.screen.height - height) / 2));
+            const features = `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=no,toolbar=no,menubar=no,location=no`;
+
+            const popup = window.open(RADIO_PLAYER_URL, 'HitPuklinaPlayerPopup', features);
+            if (popup) {
+                popup.focus();
+            } else {
+                window.open(RADIO_PLAYER_URL, '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        function initDropdowns() {
+            const dropdowns = document.querySelectorAll('.nav-links > li.has-dropdown');
+            dropdowns.forEach(item => {
+                const trigger = item.querySelector(':scope > a');
+                trigger.addEventListener('click', (e) => {
+                    if (window.matchMedia('(hover: none)').matches || window.innerWidth <= 600) {
+                        if (!item.classList.contains('open')) {
+                            e.preventDefault();
+                            dropdowns.forEach(other => { if (other !== item) other.classList.remove('open'); });
+                            item.classList.add('open');
+                        }
+                    }
+                });
+            });
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.has-dropdown')) {
+                    dropdowns.forEach(item => item.classList.remove('open'));
+                }
+            });
+        }
+
+        function parseCSV(text) {
+            const firstLine = text.split(/\r?\n/)[0] || '';
+            const delimiter = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+            const rows = [];
+            let row = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                const nextChar = text[i + 1];
+
+                if (char === '"') {
+                    if (inQuotes && nextChar === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (char === delimiter && !inQuotes) {
+                    row.push(current.trim());
+                    current = '';
+                } else if ((char === '\r' || char === '\n') && !inQuotes) {
+                    if (char === '\r' && nextChar === '\n') i++;
+                    row.push(current.trim());
+                    if (row.some(cell => cell !== '')) rows.push(row);
+                    row = [];
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            if (current !== '' || row.length > 0) {
+                row.push(current.trim());
+                if (row.some(cell => cell !== '')) rows.push(row);
+            }
+            return rows;
+        }
+
+        function formatTimeNoLeadingZero(timeStr) {
+            if (!timeStr) return '--:--';
+            const clean = timeStr.trim();
+            const match = clean.match(/^0?(\d{1,2}):(\d{2})$/);
+            if (!match) return clean;
+            const hours = parseInt(match[1], 10);
+            const minutes = match[2];
+            return `${hours}:${minutes}`;
+        }
+
+        function timeToMinutes(timeStr) {
+            if (!timeStr) return 0;
+            const parts = timeStr.split(':');
+            const h = parseInt(parts[0], 10) || 0;
+            const m = parseInt(parts[1], 10) || 0;
+            return h * 60 + m;
+        }
+
+        function isSameCzechDate(csvDateStr, dateObj) {
+            if (!csvDateStr) return false;
+            const clean = csvDateStr.replace(/\s+/g, '');
+            if (clean.includes('.')) {
+                const parts = clean.split('.');
+                if (parts.length < 3) return false;
+                return parseInt(parts[0], 10) === dateObj.getDate() &&
+                       parseInt(parts[1], 10) === (dateObj.getMonth() + 1) &&
+                       parseInt(parts[2], 10) === dateObj.getFullYear();
+            }
+            if (clean.includes('-')) {
+                const parts = clean.split('-');
+                if (parts.length < 3) return false;
+                return parseInt(parts[2], 10) === dateObj.getDate() &&
+                       parseInt(parts[1], 10) === (dateObj.getMonth() + 1) &&
+                       parseInt(parts[0], 10) === dateObj.getFullYear();
+            }
+            return false;
+        }
+
+        function isTimeInSlot(startStr, endStr, currentMinutes) {
+            const startMin = timeToMinutes(startStr);
+            let endMin = timeToMinutes(endStr);
+
+            if (endMin <= startMin) {
+                if (endMin === 0) {
+                    endMin = 24 * 60;
+                } else {
+                    return currentMinutes >= startMin || currentMinutes < endMin;
+                }
+            }
+            return currentMinutes >= startMin && currentMinutes < endMin;
+        }
+
+        async function loadCurrentProgram() {
+            const now = new Date();
+            const isExact2359 = now.getHours() === 23 && now.getMinutes() === 59;
+
+            const airBoxEl = document.getElementById('presenter-air-box');
+            const fromEl = document.getElementById('onair-from');
+            const dividerEl = document.getElementById('onair-divider');
+            const toEl = document.getElementById('onair-to');
+            const presenterEl = document.getElementById('onair-presenter');
+            const showEl = document.getElementById('onair-show');
+            const nextShowRowEl = document.getElementById('next-show-row');
+            const nextShowNameEl = document.getElementById('next-show-name');
+            const photoEl = document.getElementById('onair-photo');
+
+            if (isExact2359) {
+                airBoxEl.classList.add('is-2359');
+                fromEl.textContent = '';
+                fromEl.style.display = 'none';
+                dividerEl.className = 'dots-only';
+                toEl.textContent = '23:59';
+                toEl.className = 'time-2359';
+                toEl.style.display = 'block';
+
+                presenterEl.textContent = 'AUTOMAT';
+                showEl.textContent = 'TO NEJLEPŠÍ OD 90.LET';
+                nextShowRowEl.style.display = 'none';
+
+                photoEl.src = MIKROFON_2359_PHOTO;
+                photoEl.alt = 'AUTOMAT';
+                photoEl.style.display = 'block';
+                return;
+            }
+
+            airBoxEl.classList.remove('is-2359');
+            fromEl.style.display = 'block';
+            dividerEl.className = '';
+            toEl.className = '';
+            toEl.style.display = 'block';
+            nextShowRowEl.style.display = 'block';
+
+            try {
+                const sep = PROGRAM_CSV_URL.includes('?') ? '&' : '?';
+                const response = await fetch(`${PROGRAM_CSV_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
+                const csvText = await response.text();
+                const rows = parseCSV(csvText);
+                if (rows.length < 2) return;
+
+                const daysCZ = ['NEDĚLE', 'PONDĚLÍ', 'ÚTERÝ', 'STŘEDA', 'ČTVRTEK', 'PÁTEK', 'SOBOTA'];
+                const currentDay = daysCZ[now.getDay()];
+                const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+                let changeIndex = -1;
+                let standardIndex = -1;
+
+                for (let i = 1; i < rows.length; i++) {
+                    const cols = rows[i];
+                    const mode = (cols[0] || '').toUpperCase().trim();
+                    const rowDay = (cols[1] || '').toUpperCase().trim();
+                    if (rowDay !== currentDay) continue;
+
+                    if (isTimeInSlot(cols[2], cols[3], currentMinutes)) {
+                        if (mode === 'ZMĚNA' || mode === 'ZMENA') {
+                            changeIndex = i;
+                            break;
+                        }
+                        if (standardIndex === -1) {
+                            standardIndex = i;
+                        }
+                    }
+                }
+
+                let activeIndex = changeIndex !== -1 ? changeIndex : standardIndex;
+
+                if (activeIndex === -1) {
+                    const foundToday = rows.findIndex((r, idx) => idx > 0 && (r[1] || '').toUpperCase().trim() === currentDay);
+                    activeIndex = foundToday !== -1 ? foundToday : 1;
+                }
+
+                const activeSlot = rows[activeIndex];
+                if (activeSlot) {
+                    fromEl.textContent = formatTimeNoLeadingZero(activeSlot[2]);
+                    toEl.textContent = formatTimeNoLeadingZero(activeSlot[3]);
+                    showEl.textContent = activeSlot[4] || 'HITPUKLÍNA';
+                    presenterEl.textContent = activeSlot[5] || 'HUDBA NONSTOP';
+
+                    let nextSlot = null;
+                    for (let j = activeIndex + 1; j < rows.length; j++) {
+                        if ((rows[j][1] || '').toUpperCase().trim() === (activeSlot[1] || '').toUpperCase().trim()) {
+                            nextSlot = rows[j];
+                            break;
+                        }
+                    }
+                    if (!nextSlot && rows[activeIndex + 1]) {
+                        nextSlot = rows[activeIndex + 1];
+                    }
+                    nextShowNameEl.textContent = nextSlot ? (nextSlot[4] || '') : '';
+
+                    const photoUrl = activeSlot[6];
+                    if (photoUrl) {
+                        photoEl.src = photoUrl;
+                        photoEl.alt = activeSlot[5] || 'Moderátor';
+                        photoEl.style.display = 'block';
+                    }
+                }
+            } catch (error) {
+                console.error('Chyba při načítání programu:', error);
+                presenterEl.textContent = 'HITPUKLÍNA LIVE';
+            }
+        }
+
+        async function loadCurrentSong() {
+            const songFromEl = document.getElementById('song-from');
+            const songToEl = document.getElementById('song-to');
+            const songArtistEl = document.getElementById('song-artist');
+            const songTitleEl = document.getElementById('song-title');
+            const nextSongArtistEl = document.getElementById('next-song-artist');
+            const nextSongTitleEl = document.getElementById('next-song-title');
+
+            try {
+                const sep = PLAYLIST_CSV_URL.includes('?') ? '&' : '?';
+                const response = await fetch(`${PLAYLIST_CSV_URL}${sep}t=${Date.now()}&r=${Math.random().toString(36).slice(2, 8)}`, { cache: 'no-store' });
+                const csvText = await response.text();
+                const rows = parseCSV(csvText);
+                if (rows.length < 2) return;
+
+                const now = new Date();
+                const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+                const dataRows = rows.slice(1).filter(cols => cols[2] || cols[3]);
+                const todayRows = dataRows.filter(cols => isSameCzechDate(cols[4], now));
+                const sourceRows = todayRows.length > 0 ? todayRows : dataRows;
+
+                const items = sourceRows
+                    .map(cols => {
+                        const startMin = timeToMinutes(cols[0]);
+                        let endMin = timeToMinutes(cols[1]);
+                        if (endMin === 0 && startMin > 0) endMin = 24 * 60;
+                        return { cols, startMin, endMin };
+                    })
+                    .sort((a, b) => a.startMin - b.startMin);
+
+                if (items.length === 0) return;
+
+                let currentIdx = -1;
+                let finishingIdx = -1;
+
+                for (let i = 0; i < items.length; i++) {
+                    const item = items[i];
+                    if (currentMinutes === item.endMin) {
+                        finishingIdx = i;
+                    }
+                    if (currentMinutes >= item.startMin && currentMinutes < item.endMin) {
+                        currentIdx = i;
+                    }
+                }
+
+                if (finishingIdx !== -1) {
+                    const finishedItem = items[finishingIdx];
+                    const nextItem = items[finishingIdx + 1];
+
+                    songFromEl.textContent = '';
+                    songToEl.textContent = '';
+                    songArtistEl.textContent = 'Rádio HitPuklína';
+                    songTitleEl.textContent = 'To nejlepší od Puklínských let';
+
+                    if (nextItem) {
+                        nextSongArtistEl.textContent = nextItem.cols[2] || '';
+                        nextSongTitleEl.textContent = nextItem.cols[3] || '';
+                    } else {
+                        nextSongArtistEl.textContent = finishedItem.cols[5] || '';
+                        nextSongTitleEl.textContent = finishedItem.cols[6] || '';
+                    }
+                    return;
+                }
+
+                if (currentIdx === -1) {
+                    currentIdx = items.findIndex(item => item.startMin > currentMinutes);
+                }
+                if (currentIdx === -1) {
+                    currentIdx = items.length - 1;
+                }
+
+                const activeItem = items[currentIdx];
+                const nextItem = items[currentIdx + 1];
+
+                songFromEl.textContent = formatTimeNoLeadingZero(activeItem.cols[0]);
+                songToEl.textContent = formatTimeNoLeadingZero(activeItem.cols[1]);
+                songArtistEl.textContent = activeItem.cols[2] || 'HITPUKLÍNA';
+                songTitleEl.textContent = activeItem.cols[3] || 'HRAJEME PRO VÁS';
+
+                if (nextItem) {
+                    nextSongArtistEl.textContent = nextItem.cols[2] || '';
+                    nextSongTitleEl.textContent = nextItem.cols[3] || '';
+                } else {
+                    nextSongArtistEl.textContent = activeItem.cols[5] || '';
+                    nextSongTitleEl.textContent = activeItem.cols[6] || '';
+                }
+            } catch (error) {
+                console.error('Chyba při načítání playlistu:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDropdowns();
+            loadCurrentProgram();
+            loadCurrentSong();
+
+            setInterval(() => {
+                loadCurrentProgram();
+                loadCurrentSong();
+            }, 60000);
+
+            ['main-live-btn', 'float-play-btn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        openRadioPopup();
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
