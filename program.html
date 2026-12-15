@@ -6,6 +6,7 @@
     <title>Program rádia HitPuklína | Ty největší pecky z devadesátek!</title>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -154,15 +155,60 @@
 
         .main-nav {
             background: #111111; border-top: 2px solid #e30613; border-bottom: 1px solid #2a2a2a;
+            position: relative; z-index: 500;
         }
         .nav-flex { display: flex; justify-content: flex-start; align-items: center; }
-        .nav-links { list-style: none; display: flex; flex-wrap: wrap; }
-        .nav-links li a {
-            display: block; padding: 12px 15px; font-family: 'Barlow Condensed', sans-serif;
+        .nav-links { list-style: none; display: flex; flex-wrap: wrap; align-items: center; }
+        .nav-links > li { position: relative; }
+        .nav-links > li > a {
+            display: block; padding: 12px 18px; font-family: 'Barlow Condensed', sans-serif;
             font-weight: 700; font-size: 16px; letter-spacing: 0.6px; color: #ffffff;
+            text-transform: uppercase;
         }
-        .nav-links li a:hover, .nav-links li a.active { background: #e30613; }
-        .nav-links li a.shop-link { border: 1px solid #e30613; padding: 11px 15px; }
+        .nav-links > li > a:hover,
+        .nav-links > li > a.active,
+        .nav-links > li.open > a {
+            background: #e30613;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            min-width: 230px;
+            background: #181818;
+            border: 1px solid #4a0707;
+            border-top: 2px solid #e30613;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
+            list-style: none;
+            z-index: 900;
+        }
+        @media (hover: hover) {
+            .nav-links > li.has-dropdown:hover .dropdown-menu {
+                display: block;
+            }
+        }
+        .nav-links > li.has-dropdown.open .dropdown-menu {
+            display: block;
+        }
+        .dropdown-menu li a {
+            display: block;
+            padding: 10px 16px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: 0.4px;
+            color: #eeeeee;
+            border-bottom: 1px solid #262626;
+        }
+        .dropdown-menu li:last-child a {
+            border-bottom: none;
+        }
+        .dropdown-menu li a:hover {
+            background: #e30613;
+            color: #ffffff;
+        }
 
         .main-wrapper {
             background: rgba(12, 2, 2, 0.92);
@@ -184,7 +230,7 @@
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
-            max-width: 520px;
+            max-width: 600px;
             margin-bottom: 24px;
         }
         .day-tab {
@@ -215,7 +261,7 @@
 
         .changes-section {
             margin-bottom: 30px;
-            max-width: 760px;
+            max-width: 820px;
         }
         .changes-heading {
             font-family: 'Barlow Condensed', sans-serif;
@@ -250,7 +296,7 @@
             display: flex;
             flex-direction: column;
             gap: 24px;
-            max-width: 760px;
+            max-width: 820px;
         }
         .schedule-row {
             display: grid;
@@ -334,6 +380,207 @@
             padding: 15px 0;
         }
 
+        /* Sekce detailů pořadů */
+        .shows-catalog-section {
+            margin-top: 48px;
+            padding-top: 32px;
+            border-top: 2px solid #e30613;
+        }
+        .shows-catalog-header {
+            margin-bottom: 20px;
+        }
+        .shows-catalog-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+        .show-quick-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .show-quick-btn {
+            background: #240606;
+            border: 1px solid #571212;
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 3px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .show-quick-btn:hover,
+        .show-quick-btn.active {
+            background: #e30613;
+            border-color: #e30613;
+        }
+
+        .show-detail-card {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid #3c0a0a;
+            border-left: 4px solid #e30613;
+            border-radius: 4px;
+            padding: 24px 26px;
+            margin-bottom: 24px;
+            scroll-margin-top: 20px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .show-detail-card.highlighted {
+            border-color: #e30613;
+            box-shadow: 0 0 20px rgba(227, 6, 19, 0.35);
+        }
+        .show-detail-card h3 {
+            font-size: 26px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #e30613;
+            margin-bottom: 12px;
+        }
+        .show-detail-body p {
+            font-size: 17px;
+            color: #dddddd;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        .show-detail-body h4 {
+            font-size: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #ffffff;
+            margin: 16px 0 8px 0;
+        }
+        .show-detail-body ul {
+            margin: 8px 0 14px 22px;
+            font-size: 17px;
+            color: #dddddd;
+        }
+        .show-detail-body li {
+            margin-bottom: 4px;
+        }
+
+        .btn-vote-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #e30613;
+            color: #ffffff;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 17px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 10px 20px;
+            border-radius: 4px;
+            margin-top: 6px;
+        }
+        .btn-vote-link:hover {
+            background: #b8040f;
+        }
+
+        /* Jukebox formulář sladěný s designem HitPuklíny */
+        .jukebox-wrapper {
+            margin-top: 22px;
+        }
+        .jukebox-card {
+            background: #1c0505;
+            border: 1px solid #571212;
+            border-top: 3px solid #e30613;
+            border-radius: 6px;
+            padding: 24px 22px;
+            max-width: 480px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+        }
+        .jukebox-header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .radio-icon {
+            font-size: 28px;
+            color: #e30613;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .jukebox-header h4 {
+            margin: 0 !important;
+            color: #ffffff !important;
+            font-size: 22px !important;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+        .jb-form-group {
+            margin-bottom: 14px;
+        }
+        .jb-form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 700;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #eeeeee;
+        }
+        .jb-form-group input,
+        .jb-form-group textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 4px;
+            border: 1px solid #441111;
+            background-color: #110202;
+            color: #ffffff;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 17px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .jb-form-group input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+        .jb-form-group input:focus,
+        .jb-form-group textarea:focus {
+            outline: none;
+            border-color: #e30613;
+            box-shadow: 0 0 8px rgba(227, 6, 19, 0.4);
+        }
+        .jb-submit-btn {
+            width: 100%;
+            padding: 11px 16px;
+            background: #e30613;
+            border: none;
+            border-radius: 4px;
+            color: #ffffff;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .jb-submit-btn:hover {
+            background: #b8040f;
+            transform: translateY(-1px);
+        }
+        .jb-submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .jb-status-msg {
+            margin-top: 14px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 700;
+        }
+        .jb-status-success { color: #3ddc84; }
+        .jb-status-error { color: #ff4d4d; }
+
         .main-footer { margin-top: 24px; padding-bottom: 36px; }
         .footer-simple {
             background: rgba(12, 2, 2, 0.92);
@@ -358,6 +605,8 @@
                 gap: 12px;
             }
             .slot-photo-box { width: 68px; height: 68px; }
+            .show-detail-card { padding: 18px 16px; }
+            .dropdown-menu { position: static; width: 100%; box-shadow: none; }
         }
     </style>
 </head>
@@ -370,7 +619,7 @@
     <div class="top-utility-bar">
         <div class="container utility-content">
             <a href="mailto:radiopuklina@gmail.com"><i class="fas fa-envelope"></i> radiopuklina@gmail.com</a>
-            <a href="#"><i class="fas fa-pen"></i> Napište nám</a>
+            <a href="napiste-nam.html"><i class="fas fa-pen"></i> Napište nám</a>
             <a href="#" id="search-trigger"><i class="fas fa-search"></i> Vyhledávání</a>
         </div>
     </div>
@@ -428,13 +677,36 @@
         <div class="container nav-flex">
             <ul class="nav-links">
                 <li><a href="index.html">HOME</a></li>
-                <li><a href="program.html" class="active">PROGRAM <i class="fas fa-caret-down"></i></a></li>
-                <li><a href="#">NOVINKY / SOUTĚŽE / AKCE <i class="fas fa-caret-down"></i></a></li>
-                <li><a href="#">VIDEO</a></li>
-                <li><a href="#">PLAYLIST</a></li>
-                <li><a href="#" class="shop-link">HIT SHOP</a></li>
-                <li><a href="#">O RÁDIU <i class="fas fa-caret-down"></i></a></li>
-                <li><a href="#">INZERCE <i class="fas fa-caret-down"></i></a></li>
+                <li class="has-dropdown">
+                    <a href="program.html" class="active">PROGRAM <i class="fas fa-caret-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="#porad-hitparada" data-show-target="porad-hitparada">HitParáda</a></li>
+                        <li><a href="#porad-hitrano" data-show-target="porad-hitrano">HitRáno</a></li>
+                        <li><a href="#porad-odpoledni-show" data-show-target="porad-odpoledni-show">Odpolední Show</a></li>
+                        <li><a href="#porad-trance-puklina" data-show-target="porad-trance-puklina">Trance Puklína</a></li>
+                        <li><a href="#porad-jukeboxy" data-show-target="porad-jukeboxy">Jukeboxy</a></li>
+                        <li><a href="#porad-nocni-jukeboxy" data-show-target="porad-nocni-jukeboxy">Noční Jukeboxy</a></li>
+                        <li><a href="#porad-best-of-puklinium" data-show-target="porad-best-of-puklinium">Best Of Puklínium</a></li>
+                        <li><a href="#porad-hitpuklina-dopoledne" data-show-target="porad-hitpuklina-dopoledne">HitPuklína dopoledne</a></li>
+                    </ul>
+                </li>
+                <li><a href="index.html#novinky-souteze">NOVINKY / SOUTĚŽE</a></li>
+                <li class="has-dropdown">
+                    <a href="tym.html">O RÁDIU <i class="fas fa-caret-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="tym.html">Tým</a></li>
+                        <li><a href="kontakt.html">Kontakt</a></li>
+                        <li><a href="ke-stazeni.html">Ke stažení</a></li>
+                        <li><a href="napiste-nam.html">Napište nám</a></li>
+                    </ul>
+                </li>
+                <li class="has-dropdown">
+                    <a href="obchodni-podminky.html">INZERCE <i class="fas fa-caret-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="obchodni-podminky.html">Obchodní podmínky</a></li>
+                        <li><a href="reklama.html">Reklama v rádiu</a></li>
+                    </ul>
+                </li>
             </ul>
         </div>
     </nav>
@@ -457,6 +729,255 @@
         <div id="program-content">
             <div class="program-status-msg">Načítám program vysílání...</div>
         </div>
+
+        <section class="shows-catalog-section" id="prehled-poradu">
+            <div class="shows-catalog-header">
+                <h2>PODROBNÝ PŘEHLED POŘADŮ</h2>
+                <div class="show-quick-nav">
+                    <button type="button" class="show-quick-btn" data-target="porad-hitparada">HitParáda</button>
+                    <button type="button" class="show-quick-btn" data-target="porad-hitrano">HitRáno</button>
+                    <button type="button" class="show-quick-btn" data-target="porad-odpoledni-show">Odpolední Show</button>
+                    <button type="button" class="show-quick-btn" data-target="porad-trance-puklina">Trance Puklína</button>
+                    <button type="button" class="show-quick-btn" data-target="porad-jukeboxy">Jukeboxy</button>
+                    <button type="button" class="show-quick-btn" data-target="porad-nocni-jukeboxy">Noční Jukeboxy</button>
+                    <button type="button" class="show-quick-btn" data-target="porad-best-of-puklinium">Best Of Puklínium</button>
+                    <button type="button" class="show-quick-btn" data-target="porad-hitpuklina-dopoledne">HitPuklína dopoledne</button>
+                </div>
+            </div>
+
+            <!-- 1. HITPARÁDA -->
+            <article class="show-detail-card" id="porad-hitparada">
+                <h3>HITPARÁDA – NEJPUKLÍNOVATĚJŠÍ PÍSNIČKY</h3>
+                <div class="show-detail-body">
+                    <p>Deset aktuálních hitů podle tebe s Pinkokolínou Slaměnkovou poslouchej na HitPuklíně každou středu vždy od 21h do 22h a každou neděli od 19h do 20h. Podpoř nejnovější hity, které jsme právě nasadili!</p>
+                    <a href="https://forms.gle/CEpighf9zVvCtd8f6" target="_blank" rel="noopener" class="btn-vote-link">
+                        <i class="fas fa-vote-yea"></i> Hlasovací formulář HitParády
+                    </a>
+                </div>
+            </article>
+
+            <!-- 2. HITRÁNO -->
+            <article class="show-detail-card" id="porad-hitrano">
+                <h3>HitRáno</h3>
+                <div class="show-detail-body">
+                    <p>Budík zazvonil, nový den začíná a HitPuklína je připravena vám dělat společnost! HitRáno je hlavním ranním pořadem našeho rádia, který vás od pondělí do pátku provází prvními hodinami nového dne. Čtyři hodiny plné známých hudebních hitů, moderátorského povídání, zábavy a pravidelných rubrik vytvářejí ideální kombinaci pro příjemný start každého rána.</p>
+                    <p>Za ranním mikrofonem se setkává moderátorská dvojice Ptakomír Stařík a Pinkokolína Slaměnková. Společně se starají o pestrý ranní program, ve kterém nechybí hudební překvapení, dobrá nálada ani oblíbené rubriky. Ať už právě vstáváte, snídáte, cestujete nebo se chystáte do práce či do školy, HitRáno vám zpříjemní začátek dne.</p>
+
+                    <h4>🎙️ Vaši ranní moderátoři</h4>
+                    <p><strong>Ptakomír Stařík a Pinkokolína Slaměnková</strong></p>
+                    <p>Dva hlasy, které patří k rannímu vysílání HitPuklíny. Společně vás provázejí celým pořadem a přinášejí kombinaci hudby, zábavy a pravidelných programových rubrik. Každé ráno tak máte důvod naladit si právě HitPuklínu!</p>
+
+                    <h4>⭐ Ranní rubriky</h4>
+                    <p>HitRáno nabízí také několik pravidelných rubrik, které mají své pevné místo v týdenním programu. Každá z nich přináší trochu jiný druh zábavy a posluchačům dává příležitost zapojit se do ranního dění.</p>
+
+                    <h4>🎤 Dozpívej to</h4>
+                    <p>Dokážete dokončit text známé písničky? Právě to si můžete vyzkoušet v rubrice Dozpívej to! V úterý a ve čtvrtek po 8. hodině dostanete příležitost předvést, jak dobře znáte oblíbené hudební skladby. Stačí pozorně poslouchat a doplnit to, co v písničce chybí.</p>
+
+                    <h4>🎵 Písničkový chyták</h4>
+                    <p>Hudební znalosti přicházejí na řadu také v pondělí a v pátek po 8. hodině. Písničkový chyták prověří váš hudební postřeh, paměť i znalost známých interpretů a skladeb. Někdy stačí jediný tón nebo krátká ukázka a správná odpověď je na světě. Ale pozor, ne vždy je to tak jednoduché!</p>
+
+                    <h4>🔄 Hitni to – Lepší než originál</h4>
+                    <p>Středeční dopoledne po 9. hodině patří rubrice Hitni to, známé také jako „Lepší než originál“. V hlavní roli se představují různé verze známých hudebních skladeb. Dokáže novější interpretace překonat původní nahrávku? Nebo zůstane originál nepřekonán? Posluchači mají možnost porovnávat, poslouchat a udělat si vlastní názor.</p>
+
+                    <h4>🕕 Kdy nás naladíte?</h4>
+                    <p>HitRáno vysíláme každý všední den od pondělí do pátku v čase 06:00–10:00.</p>
+                    <p>Čtyři hodiny ranního vysílání, dva moderátoři a tři pravidelné rubriky. To vše v jednom pořadu, který vám zpříjemní začátek každého pracovního dne.</p>
+                    <p><strong>HITRÁNO – Probuďte se s námi na HitPuklíně!</strong></p>
+                </div>
+            </article>
+
+            <!-- 3. ODPOLEDNÍ SHOW -->
+            <article class="show-detail-card" id="porad-odpoledni-show">
+                <h3>Odpolední Show</h3>
+                <div class="show-detail-body">
+                    <p>Pracovní a školní povinnosti pomalu končí, odpoledne je v plném proudu a HitPuklína přebírá slovo! Odpolední SHOW je čtyřhodinový pořad, který přináší posluchačům pestrou kombinaci známých hudebních hitů, zajímavostí, moderátorského povídání a pravidelných rubrik.</p>
+                    <p>O odpolední vysílání se stará moderátorská dvojice Matyáš Slaměnko a Kryštof Slaměnko, kteří se během pracovního týdne střídají za mikrofonem. Každý z nich přináší do vysílání vlastní styl a osobitý moderátorský projev.</p>
+                    <p>Čeká vás hudební společnost při cestě domů, odpočinku po náročném dni nebo třeba při odpoledních aktivitách. Od největších hitů minulých desetiletí až po současnou hudební produkci – Odpolední SHOW nabízí hudební doprovod, se kterým vám čas uteče o něco příjemněji</p>
+
+                    <h4>🎙️ Kdo vás provází odpolednem?</h4>
+                    <p><strong>Matyáš Slaměnko</strong> — Pondělí–Středa<br>
+                    První část pracovního týdne patří Matyášovi Slaměnkovi, který vás provází odpoledním vysíláním od pondělí do středy.</p>
+                    <p><strong>Kryštof Slaměnko</strong> — Čtvrtek–Pátek<br>
+                    Od středy do pátku přebírá odpolední mikrofon Kryštof Slaměnko a pokračuje v hudebním a moderátorském programu až do konce pracovního týdne.</p>
+
+                    <h4>⭐ Pravidelná rubrika</h4>
+                    <h4>💡 Víte, že...?</h4>
+                    <p>Každý den přesně v 16:00 přichází na řadu rubrika Víte, že...? V ní vám aktuální moderátor představí zajímavost, kterou jste možná dosud vůbec neznali.</p>
+                    <p>Svět kolem nás je plný překvapivých informací, nečekaných souvislostí a pozoruhodných skutečností. A právě ty dostávají v této rubrice svůj prostor. Každý den jedna nová zajímavost, která vás může překvapit, pobavit nebo rozšířit vaše obzory.</p>
+                    <p>Protože někdy stačí jediná věta, abyste se dozvěděli něco, co jste dosud vůbec netušili!</p>
+
+                    <h4>🕑 Kdy nás naladíte?</h4>
+                    <p>Odpolední SHOW vysíláme každý všední den od pondělí do pátku, vždy od 14:00 do 18:00.</p>
+                    <ul>
+                        <li>Pondělí: Matyáš Slaměnko</li>
+                        <li>Úterý: Matyáš Slaměnko</li>
+                        <li>Středa: Matyáš Slaměnko</li>
+                        <li>Čtvrtek: Kryštof Slaměnko</li>
+                        <li>Pátek: Kryštof Slaměnko</li>
+                    </ul>
+                    <p>Rubrika Víte, že...? má své pevné místo každý den v 16:00.</p>
+                    <p><strong>ODPOLEDNÍ SHOW – Čtyři hodiny, které vám zpříjemní každé odpoledne. Jen na HitPuklíně!</strong></p>
+                </div>
+            </article>
+
+            <!-- 4. TRANCE PUKLÍNA -->
+            <article class="show-detail-card" id="porad-trance-puklina">
+                <h3>Trance Puklína</h3>
+                <div class="show-detail-body">
+                    <p>Připravte se na pořádnou dávku elektronické energie! Trance Puklína přináší do vysílání HitPuklíny exkluzivní DJ sety, výrazné melodie, hypnotické rytmy a atmosféru, která vás vtáhne do světa taneční hudby.</p>
+                    <p>Každou středu a sobotu se můžete těšit na hudební jízdu plnou tranceových skladeb, elektronických beatů a energických přechodů. Za mixážním pultem se představuje DJ Tuleník, který pro vás připravuje hudební sety určené všem milovníkům elektronické a taneční hudby.</p>
+                    <p>Ať už máte rádi melodický trance, energické klubové rytmy nebo jednoduše chcete zakončit den pořádnou hudební jízdou, Trance Puklína je přesně to pravé!</p>
+
+                    <h4>🎧 Kdy nás naladíte?</h4>
+                    <ul>
+                        <li>Středa: 22:00–23:59</li>
+                        <li>Sobota: 23:00–23:59</li>
+                    </ul>
+                    <p>Za mixážním pultem: <strong>DJ Tuleník</strong></p>
+                    <p><strong>TRANCE PUKLÍNA – Noc má svůj vlastní rytmus!</strong></p>
+                </div>
+            </article>
+
+            <!-- 5. JUKEBOXY + FORMULÁŘ -->
+            <article class="show-detail-card" id="porad-jukeboxy">
+                <h3>Jukeboxy</h3>
+                <div class="show-detail-body">
+                    <p>Ani po skončení odpoledního vysílání hudba na HitPuklíně neutichá! Přicházejí Jukeboxy – pravidelný večerní hudební pořad, který nabízí pestrý výběr známých skladeb, oblíbených interpretů a hitů napříč hudebními desetiletími.</p>
+                    <p>O večerní hudební společnost se stará Soňa Chlupáčová, která vás provází jednotlivými vysílacími dny. Čeká vás pořádná porce hudby, při které si můžete odpočinout po náročném dni, věnovat se svým oblíbeným činnostem nebo si jednoduše užít večer ve společnosti HitPuklíny.</p>
+                    <p>Od nestárnoucích hitů devadesátých let přes skladby z přelomu tisíciletí až po současnou hudební produkci. Jukeboxy přinášejí hudební výběr, ve kterém si každý může najít něco svého.</p>
+                    <p>Soňa Chlupáčová se stará o večerní vysílání Jukeboxů od pondělí do pátku. Její pořad nabízí několik hodin hudební společnosti a známých melodií, které zpříjemní závěr každého pracovního dne.</p>
+
+                    <h4>🕕 Kdy nás naladíte?</h4>
+                    <ul>
+                        <li>Pondělí: 18:00–22:00</li>
+                        <li>Úterý: 18:00–22:00</li>
+                        <li>Středa: 18:00–21:00</li>
+                        <li>Čtvrtek: 18:00–22:00</li>
+                        <li>Pátek: 18:00–22:00</li>
+                    </ul>
+                    <p><strong>JUKEBOXY – Vaše oblíbené hity, vaše večerní pohoda. Jen na HitPuklíně!</strong></p>
+
+                    <div class="jukebox-wrapper">
+                        <div class="jukebox-card">
+                            <div class="jukebox-header">
+                                <span class="radio-icon"><i class="fas fa-broadcast-tower"></i></span>
+                                <h4>Jukebox – Písnička na přání</h4>
+                            </div>
+
+                            <form id="jukeboxForm">
+                                <div class="jb-form-group">
+                                    <label for="sender">Jméno / Přezdívka *</label>
+                                    <input type="text" id="sender" name="sender" required>
+                                </div>
+
+                                <div class="jb-form-group">
+                                    <label for="sender_email">Email (nepovinné)</label>
+                                    <input type="email" id="sender_email" name="sender_email">
+                                </div>
+
+                                <div class="jb-form-group">
+                                    <label for="song">Písnička *</label>
+                                    <input type="text" id="song" name="song" list="songs_list" autocomplete="off" required>
+                                    <datalist id="songs_list"></datalist>
+                                </div>
+
+                                <div class="jb-form-group">
+                                    <label for="play_date">Datum odehrání *</label>
+                                    <input type="date" id="play_date" name="play_date" required>
+                                </div>
+
+                                <div class="jb-form-group">
+                                    <label for="message">Text / Vzkaz do vysílání</label>
+                                    <textarea id="message" name="message" rows="3"></textarea>
+                                </div>
+
+                                <button type="submit" id="submitBtn" class="jb-submit-btn">Poslat do studia 🚀</button>
+                            </form>
+
+                            <div id="statusMessage" class="jb-status-msg"></div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 6. NOČNÍ JUKEBOXY -->
+            <article class="show-detail-card" id="porad-nocni-jukeboxy">
+                <h3>Noční Jukeboxy</h3>
+                <div class="show-detail-body">
+                    <p>Když většina lidí spí, HitPuklína rozhodně nezavírá svůj hudební jukebox! Noční Jukeboxy přinášejí šest hodin nepřetržité hudební společnosti pro všechny noční sovy, ranní ptáčata, nespavce i ty, kteří si jen chtějí zpříjemnit dlouhou cestu nebo práci.</p>
+                    <p>Každá noc má svého vlastního průvodce, vlastní atmosféru a především pořádnou porci známých hitů. Těšit se můžete na hudební výběr napříč několika desetiletími, od nestárnoucích devadesátek přes přelom milénia až po současnou hudební scénu.</p>
+                    <p>Noční Jukeboxy nejsou jen obyčejným seznamem skladeb. Jsou místem, kde se potkávají hudební vzpomínky, oblíbené melodie a příjemná noční atmosféra.</p>
+
+                    <h4>Kdo vás bude provázet?</h4>
+                    <p>Každý všední den se za mikrofonem představí jiný moderátor:</p>
+                    <ul>
+                        <li>Pondělí – Ježkomil Hnědý</li>
+                        <li>Úterý – Květa Chorvátová</li>
+                        <li>Středa – Zdislav Skočdopole</li>
+                        <li>Čtvrtek – Kapybara Kapitánová</li>
+                        <li>Pátek – Banáník Žlutý</li>
+                    </ul>
+
+                    <h4>Na jaké rubriky se můžete těšit?</h4>
+                    <p><strong>🎵 Noční hudební výběr</strong><br>
+                    Hlavní náplní pořadu je pestrý výběr známých hitů. Od pohodových melodií až po pořádně energické skladby, které vás nenechají usnout.</p>
+                    <p><strong>🕰️ Hudební návraty</strong><br>
+                    Pravidelně se vracíme do minulosti a připomínáme si skladby, které svého času dobývaly hudební žebříčky.</p>
+                    <p><strong>⭐ Hit za úsvitu</strong><br>
+                    Speciální hudební zastavení v závěru nočního vysílání. Výběr skladeb, které vás příjemně naladí na přicházející ráno.</p>
+                    <p><strong>🎧 Noční překvapení</strong><br>
+                    Nikdy nevíte, co se v našem jukeboxu objeví příště. Nečekané hudební návraty, známé melodie i skladby, které jste už možná dlouho neslyšeli.</p>
+
+                    <h4>Kdy nás naladíte?</h4>
+                    <p>Noční Jukeboxy vysíláme od pondělí do pátku, vždy od 00:00 do 06:00.</p>
+                    <p>Šest hodin hudby, pět moderátorů a nekonečně mnoho hitů. Protože na HitPuklíně se hraje i tehdy, když ostatní dávno spí!</p>
+                    <p><strong>HitPuklína – vaše hudební společnost ve dne i v noci.</strong></p>
+                </div>
+            </article>
+
+            <!-- 7. BEST OF PUKLÍNIUM -->
+            <article class="show-detail-card" id="porad-best-of-puklinium">
+                <h3>Best Of Puklínium</h3>
+                <div class="show-detail-body">
+                    <p>Nedělní večer patří hudebním vzpomínkám! Best Of Puklínium (Millenium) přináší výběr těch největších, nejznámějších a nejoblíbenějších hitů nového milénia.</p>
+                    <p>Vraťte se s námi do hudebních let, která přinesla nezapomenutelné melodie, slavné interprety a skladby, které dodnes patří mezi oblíbené stálice hudebních playlistů. Od tanečních pecek přes světový pop až po nezapomenutelné rádiové hity – to nejlepší z milénia najdete právě u nás.</p>
+                    <p>Každou neděli vás čekají dvě hodiny hudební nostalgie, velkých refrénů a skladeb, které si možná pamatujete dodnes. Protože některé hity jednoduše nestárnou!</p>
+
+                    <h4>🎵 Co vás čeká?</h4>
+                    <ol style="margin: 8px 0 14px 22px; font-size: 17px; color: #dddddd;">
+                        <li>Největší popové a taneční hity nového milénia.</li>
+                        <li>Nezapomenutelné skladby z hudebních žebříčků.</li>
+                        <li>Známí světoví i domácí interpreti.</li>
+                        <li>Hudební návraty do let, která formovala jednu celou generaci posluchačů.</li>
+                    </ol>
+
+                    <h4>🕗 Kdy nás naladíte?</h4>
+                    <p>Každou neděli od 20:00 do 22:00.</p>
+                    <p><strong>BEST OF PUKLÍNIUM – Dvě hodiny. Jedno milénium. Nekonečně hitů!</strong></p>
+                </div>
+            </article>
+
+            <!-- 8. HITPUKLÍNA DOPOLEDNE -->
+            <article class="show-detail-card" id="porad-hitpuklina-dopoledne">
+                <h3>HitPuklína Dopoledne</h3>
+                <div class="show-detail-body">
+                    <p>HitRáno je za námi, ale HitPuklína rozhodně nepolevuje! HitPuklína dopoledne přináší čtyři hodiny hudební společnosti, známých hitů a příjemného moderátorského provázení. Každý všední den od 10:00 do 14:00 vás vysíláním provází Toitoika Zabalená.</p>
+                    <p>Čeká vás pestrý hudební výběr napříč desetiletími, od nestárnoucích skladeb devadesátých let přes hity nového milénia až po současnou hudební produkci. Dopolední vysílání je ideálním společníkem při práci, odpočinku, domácích povinnostech nebo třeba během volného dopoledne.</p>
+                    <p>A protože ani dopoledne nemusí být jen o hudbě, nechybí ani pravidelná rubrika, která přináší trochu zamyšlení a inspirace do každého dne.</p>
+                    <p>Toitoika Zabalená je hlasem dopoledního vysílání HitPuklíny. Od pondělí do pátku vám přináší hudební výběr a příjemnou společnost, díky které bude každé dopoledne o něco pestřejší.</p>
+
+                    <h4>⭐ Dopolední rubrika</h4>
+                    <h4>💭 Moudro dne</h4>
+                    <p>Každé pondělí ve 13:30 přichází Moudro dne – krátké zastavení, které nabídne zajímavou myšlenku, životní postřeh nebo trochu humoru. Někdy pobaví, jindy přiměje k zamyšlení. A občas zvládne obojí najednou!</p>
+                    <p>Protože i obyčejné pondělí může přinést neobyčejnou myšlenku.</p>
+
+                    <h4>🕙 Kdy nás naladíte?</h4>
+                    <p>HitPuklína dopoledne vysíláme každý všední den od pondělí do pátku, vždy od 10:00 do 14:00.</p>
+                    <p>Moudro dne: každé pondělí ve 13:30.</p>
+                    <p><strong>HITPUKLÍNA DOPOLEDNE – Vaše dopoledne, vaše hudba, vaše HitPuklína!</strong></p>
+                </div>
+            </article>
+        </section>
     </main>
 
     <footer class="main-footer">
@@ -475,6 +996,65 @@
 
         let cachedProgramRows = [];
         let selectedDayName = '';
+
+        function initDropdowns() {
+            const dropdowns = document.querySelectorAll('.nav-links > li.has-dropdown');
+            dropdowns.forEach(item => {
+                const trigger = item.querySelector(':scope > a');
+                trigger.addEventListener('click', (e) => {
+                    if (window.matchMedia('(hover: none)').matches || window.innerWidth <= 600) {
+                        if (!item.classList.contains('open')) {
+                            e.preventDefault();
+                            dropdowns.forEach(other => { if (other !== item) other.classList.remove('open'); });
+                            item.classList.add('open');
+                        }
+                    }
+                });
+            });
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.has-dropdown')) {
+                    dropdowns.forEach(item => item.classList.remove('open'));
+                }
+            });
+        }
+
+        function focusShowCard(targetId, shouldScroll = true) {
+            const card = document.getElementById(targetId);
+            if (!card) return;
+
+            document.querySelectorAll('.show-detail-card').forEach(c => c.classList.remove('highlighted'));
+            document.querySelectorAll('.show-quick-btn').forEach(b => b.classList.toggle('active', b.dataset.target === targetId));
+
+            card.classList.add('highlighted');
+            if (shouldScroll) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function initShowNavigation() {
+            document.querySelectorAll('[data-show-target]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('data-show-target');
+                    document.querySelectorAll('.nav-links > li.has-dropdown').forEach(d => d.classList.remove('open'));
+                    focusShowCard(targetId, true);
+                });
+            });
+
+            document.querySelectorAll('.show-quick-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    focusShowCard(btn.dataset.target, true);
+                });
+            });
+
+            const params = new URLSearchParams(window.location.search);
+            const poradParam = params.get('porad');
+            const hashId = window.location.hash ? window.location.hash.slice(1) : '';
+            const initialTarget = hashId || (poradParam ? `porad-${poradParam}` : '');
+            if (initialTarget) {
+                setTimeout(() => focusShowCard(initialTarget, true), 150);
+            }
+        }
 
         function parseCSV(text) {
             const firstLine = text.split(/\r?\n/)[0] || '';
@@ -971,7 +1551,98 @@
             }
         }
 
+        function initJukebox() {
+            const PUBLIC_KEY = "XssfqZGqfl4oqYinL";
+            const SERVICE_ID = "service_r7qpmie";
+            const TEMPLATE_ID = "template_rwgkk3c";
+            const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQKzBTZ_sOs9_qISdb1VhHeyFkKAZnU43vjyObe_3YUGG5oeOIlX5O-oyxOlqUng8T7rL-MI1V3qqJb/pub?output=csv";
+
+            if (typeof emailjs !== 'undefined') {
+                emailjs.init(PUBLIC_KEY);
+            }
+
+            function parseCSVLine(text) {
+                let result = [];
+                let cur = '';
+                let inQuotes = false;
+                for (let i = 0; i < text.length; i++) {
+                    let char = text[i];
+                    if (char === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (char === ',' && !inQuotes) {
+                        result.push(cur.trim());
+                        cur = '';
+                    } else {
+                        cur += char;
+                    }
+                }
+                result.push(cur.trim());
+                return result;
+            }
+
+            async function loadSongsFromGoogleSheets() {
+                try {
+                    const response = await fetch(GOOGLE_SHEET_CSV_URL);
+                    const data = await response.text();
+                    const rows = data.split(/\r?\n/);
+                    const datalist = document.getElementById('songs_list');
+                    if (!datalist) return;
+                    datalist.innerHTML = '';
+
+                    rows.forEach(rowText => {
+                        if (!rowText.trim()) return;
+                        const columns = parseCSVLine(rowText);
+                        let songName = columns[0] ? columns[0].replace(/^"|"$/g, '').trim() : '';
+
+                        if (songName && songName.toLowerCase() !== 'písnička' && songName.toLowerCase() !== 'nazev') {
+                            const option = document.createElement('option');
+                            option.value = songName;
+                            datalist.appendChild(option);
+                        }
+                    });
+                } catch (error) {
+                    console.error("Chyba při načítání písniček z Google Tabulky:", error);
+                }
+            }
+
+            loadSongsFromGoogleSheets();
+
+            const form = document.getElementById('jukeboxForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMessage');
+
+            if (!form) return;
+
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+
+                submitBtn.disabled = true;
+                submitBtn.innerText = "Odesílám...";
+                statusMsg.innerText = "";
+                statusMsg.className = "jb-status-msg";
+
+                emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, form)
+                    .then(function() {
+                        statusMsg.innerText = "🎵 Písnička byla úspěšně poslána do studia!";
+                        statusMsg.classList.add("jb-status-success");
+                        form.reset();
+                    }, function(error) {
+                        console.error("Chyba:", error);
+                        statusMsg.innerText = "❌ Jejda, něco se nepovedlo. Zkus to znovu.";
+                        statusMsg.classList.add("jb-status-error");
+                    })
+                    .finally(function() {
+                        submitBtn.disabled = false;
+                        submitBtn.innerText = "Poslat do studia 🚀";
+                    });
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            initDropdowns();
+            initShowNavigation();
+            initJukebox();
+
             document.querySelectorAll('.day-tab').forEach(btn => {
                 btn.addEventListener('click', () => {
                     renderDaySchedule(btn.dataset.day);
