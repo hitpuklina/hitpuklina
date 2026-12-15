@@ -236,7 +236,7 @@
         .btn-red:hover { background: #b8040f; }
 
         .content-columns {
-            display: grid; grid-template-columns: 1fr 220px; gap: 28px; padding: 30px 28px 0 28px;
+            display: grid; grid-template-columns: 1fr 290px; gap: 28px; padding: 30px 28px 0 28px;
             align-items: start;
         }
         .section-header-red { border-bottom: 1px solid #e30613; margin-bottom: 14px; }
@@ -302,6 +302,7 @@
             border-top: 2px solid #e30613;
             border-radius: 4px;
             padding: 16px;
+            margin-bottom: 22px;
         }
         .side-info-card h3 {
             font-family: 'Barlow Condensed', sans-serif;
@@ -316,6 +317,47 @@
             font-size: 15px;
             color: #cccccc;
             line-height: 1.45;
+        }
+
+        .played-playlist-section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid #380707;
+            border-radius: 4px;
+            padding: 16px;
+        }
+        .played-songs-list {
+            display: flex;
+            flex-direction: column;
+        }
+        .played-song-row {
+            display: grid;
+            grid-template-columns: 88px 1fr;
+            gap: 10px;
+            padding: 9px 4px;
+            border-bottom: 1px solid #260606;
+            align-items: center;
+            font-size: 15px;
+        }
+        .played-song-row:last-child {
+            border-bottom: none;
+        }
+        .played-time {
+            color: #e30613;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .played-artist {
+            font-weight: 700;
+            color: #ffffff;
+            text-transform: uppercase;
+        }
+        .played-title {
+            color: #cccccc;
+        }
+        .played-empty {
+            padding: 10px 4px;
+            color: #999999;
+            font-size: 15px;
         }
 
         .main-footer { margin-top: 24px; padding-bottom: 36px; }
@@ -346,7 +388,7 @@
 <body>
 
     <div class="floating-sidebar">
-        <button id="float-play-btn" title="Spustit živé vysílání"><i class="fas fa-play-circle"></i></button>
+        <button id="float-play-btn" title="Otevřít přehrávač HitPuklíny"><i class="fas fa-play-circle"></i></button>
     </div>
 
     <div class="top-utility-bar">
@@ -400,7 +442,7 @@
                 </div>
 
                 <div class="live-stream-bar" id="main-live-btn">
-                    <i class="fas fa-play-circle"></i> Poslouchej HitPuklína živě!
+                    <i class="fas fa-play-circle"></i> Poslouchej ty nejlepší devadesátky
                 </div>
             </div>
         </div>
@@ -487,6 +529,13 @@
                     <h3>NA VLNÁCH HITPUKLÍNY</h3>
                     <p>Největší pecky z devadesátek, živé pořady i hlasování o nejvíc puklínovaté songy.</p>
                 </div>
+
+                <section class="played-playlist-section" id="playlist">
+                    <div class="section-header-red"><h2>PLAYLIST – ODEHRANÉ</h2></div>
+                    <div id="played-songs-list" class="played-songs-list">
+                        <div class="played-empty">Načítám odehrané písničky...</div>
+                    </div>
+                </section>
             </aside>
         </div>
     </main>
@@ -504,6 +553,22 @@
         const PLAYLIST_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCB4dAEzz6N1jsAaQUD6St7y3iqRnLGd1D4oezpKElVWz5ZHHps1imJvpvgwUwOwdryGr2KMksjHJM/pub?gid=0&single=true&output=csv';
         const ARTICLES_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSdDheBAbEJ-9kaNsfnIUxPXoUjfbqZQqo6Sx4rGuEhcNy1_Gd2SMYSZQ-FL7pCJE2YZ540kr7CUZB0/pub?output=csv';
         const MIKROFON_2359_PHOTO = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/obrazky/moderatori/_vysila/mikrofon.png';
+        const RADIO_PLAYER_URL = 'https://hitpuklina.ismyradio.com/player';
+
+        function openRadioPopup() {
+            const width = 460;
+            const height = 640;
+            const left = Math.max(0, Math.round((window.screen.width - width) / 2));
+            const top = Math.max(0, Math.round((window.screen.height - height) / 2));
+            const features = `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=no,toolbar=no,menubar=no,location=no`;
+
+            const popup = window.open(RADIO_PLAYER_URL, 'HitPuklinaPlayerPopup', features);
+            if (popup) {
+                popup.focus();
+            } else {
+                window.open(RADIO_PLAYER_URL, '_blank', 'noopener,noreferrer');
+            }
+        }
 
         function initDropdowns() {
             const dropdowns = document.querySelectorAll('.nav-links > li.has-dropdown');
@@ -734,13 +799,17 @@
             const songTitleEl = document.getElementById('song-title');
             const nextSongArtistEl = document.getElementById('next-song-artist');
             const nextSongTitleEl = document.getElementById('next-song-title');
+            const playedListEl = document.getElementById('played-songs-list');
 
             try {
                 const sep = PLAYLIST_CSV_URL.includes('?') ? '&' : '?';
                 const response = await fetch(`${PLAYLIST_CSV_URL}${sep}t=${Date.now()}&r=${Math.random().toString(36).slice(2, 8)}`, { cache: 'no-store' });
                 const csvText = await response.text();
                 const rows = parseCSV(csvText);
-                if (rows.length < 2) return;
+                if (rows.length < 2) {
+                    if (playedListEl) playedListEl.innerHTML = '<div class="played-empty">Zatím nejsou k dispozici žádné odehrané písničky.</div>';
+                    return;
+                }
 
                 const now = new Date();
                 const currentMinutes = now.getHours() * 60 + now.getMinutes();
@@ -759,6 +828,27 @@
                     .sort((a, b) => a.startMin - b.startMin);
 
                 if (items.length === 0) return;
+
+                if (playedListEl) {
+                    const playedItems = items
+                        .filter(item => item.endMin <= currentMinutes)
+                        .sort((a, b) => b.endMin - a.endMin)
+                        .slice(0, 10);
+
+                    if (playedItems.length === 0) {
+                        playedListEl.innerHTML = '<div class="played-empty">Dnes ještě nebyla dokončena žádná písnička.</div>';
+                    } else {
+                        playedListEl.innerHTML = playedItems.map(item => `
+                            <div class="played-song-row">
+                                <span class="played-time">${formatTimeNoLeadingZero(item.cols[0])}–${formatTimeNoLeadingZero(item.cols[1])}</span>
+                                <div>
+                                    <span class="played-artist">${item.cols[2] || 'HITPUKLÍNA'}</span>
+                                    ${item.cols[3] ? `<span class="played-title"> – ${item.cols[3]}</span>` : ''}
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
 
                 let currentIdx = -1;
                 let finishingIdx = -1;
@@ -867,10 +957,14 @@
                 loadCurrentSong();
             }, 60000);
 
-            [document.getElementById('main-live-btn'), document.getElementById('float-play-btn')].forEach(btn => {
-                btn.addEventListener('click', () => {
-                    alert('Spouštím živé vysílání rádia HitPuklína!');
-                });
+            ['main-live-btn', 'float-play-btn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        openRadioPopup();
+                    });
+                }
             });
         });
     </script>
