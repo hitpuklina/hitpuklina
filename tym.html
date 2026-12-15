@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tým moderátorů | Rádio HitPuklína</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 16px;
+            color: #ffffff;
+            background-color: #140202;
+            background-image:
+                radial-gradient(circle at 15% 30%, rgba(180, 10, 10, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 85% 60%, rgba(160, 0, 0, 0.4) 0%, transparent 50%),
+                linear-gradient(to bottom, #260303 0%, #0d0101 100%);
+            background-attachment: fixed;
+            line-height: 1.45;
+        }
+        a { text-decoration: none; color: inherit; transition: 0.2s; }
+        .container { max-width: 1140px; margin: 0 auto; padding: 0 15px; }
+
+        .floating-sidebar {
+            position: fixed; left: 0; top: 38%;
+            background: rgba(30, 30, 30, 0.85); border-radius: 0 6px 6px 0;
+            display: flex; flex-direction: column; z-index: 1000;
+            border: 1px solid #333; border-left: none;
+        }
+        .floating-sidebar button {
+            background: none; border: none; color: #ccc;
+            font-size: 20px; padding: 12px 10px; cursor: pointer;
+        }
+        .floating-sidebar button:hover { color: #e30613; }
+
+        .top-utility-bar { padding: 8px 0; font-size: 15px; letter-spacing: 0.3px; }
+        .utility-content { display: flex; justify-content: flex-end; gap: 20px; flex-wrap: wrap; }
+        .utility-content a { color: #e30613; font-weight: 600; }
+        .utility-content a i { color: #ffffff; margin-right: 5px; }
+        .utility-content a:hover { color: #ffffff; }
+
+        .main-header { padding-top: 5px; }
+        .header-grid {
+            display: grid; grid-template-columns: 230px 210px 1fr;
+            align-items: end; gap: 15px;
+        }
+
+        .logo-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-bottom: 10px;
+        }
+        .logo-box img {
+            max-width: 210px;
+            max-height: 195px;
+            width: auto;
+            height: auto;
+            display: block;
+            border-radius: 12px;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.75));
+        }
+
+        .presenter-cutout {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 215px;
+            overflow: hidden;
+        }
+        .presenter-cutout img {
+            display: block;
+            max-width: 100%;
+            max-height: 215px;
+            object-fit: contain;
+        }
+
+        .on-air-section {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+            max-width: 470px;
+            justify-self: end;
+        }
+        .air-box {
+            display: flex; background: rgba(20, 0, 0, 0.78);
+            border: 1px solid #4a0707; border-radius: 4px; overflow: visible;
+        }
+        .air-time {
+            background: #e30613; color: #fff; font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700; font-size: 16px; padding: 6px 12px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; min-width: 68px;
+            min-height: 62px;
+            border-radius: 4px 0 0 4px;
+            transition: transform 0.2s ease;
+        }
+        .air-time hr {
+            width: 100%; border: 0; border-top: 1px dashed rgba(255,255,255,0.5); margin: 3px 0;
+        }
+
+        .air-box.is-2359 .air-time {
+            transform: translateY(-8px);
+            padding-top: 8px;
+            padding-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+        }
+        .air-box.is-2359 .air-time hr.dots-only {
+            border-top: 2px dotted rgba(255, 255, 255, 0.9);
+            margin: 0 0 6px 0;
+        }
+        .air-box.is-2359 .air-time span.time-2359 {
+            font-size: 20px;
+            line-height: 1.1;
+            letter-spacing: 0.5px;
+        }
+
+        .air-info {
+            padding: 6px 14px; font-size: 14px;
+            overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: 1;
+        }
+        .air-title {
+            color: #e30613; font-family: 'Barlow Condensed', sans-serif;
+            font-size: 17px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.4px;
+            overflow: hidden; text-overflow: ellipsis;
+        }
+        .air-subtitle {
+            color: #ccc; font-size: 13px; font-weight: 500; text-transform: uppercase;
+            letter-spacing: 0.3px;
+            overflow: hidden; text-overflow: ellipsis;
+        }
+        .air-track {
+            color: #ffffff; font-size: 13px; font-weight: 500; margin-top: 2px;
+            overflow: hidden; text-overflow: ellipsis;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .red-text {
+            color: #e30613;
+            font-weight: 700;
+        }
+
+        .live-stream-bar {
+            background: #ffffff; color: #e30613; font-weight: 700; font-size: 16px;
+            letter-spacing: 0.4px;
+            padding: 8px 18px; border-radius: 4px 4px 0 0; cursor: pointer;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .live-stream-bar:hover { background: #f0f0f0; }
+
+        .main-nav {
+            background: #111111; border-top: 2px solid #e30613; border-bottom: 1px solid #2a2a2a;
+            position: relative; z-index: 500;
+        }
+        .nav-flex { display: flex; justify-content: flex-start; align-items: center; }
+        .nav-links { list-style: none; display: flex; flex-wrap: wrap; align-items: center; }
+        .nav-links > li { position: relative; }
+        .nav-links > li > a {
+            display: block; padding: 12px 18px; font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700; font-size: 16px; letter-spacing: 0.6px; color: #ffffff;
+            text-transform: uppercase;
+        }
+        .nav-links > li > a:hover,
+        .nav-links > li > a.active,
+        .nav-links > li.open > a {
+            background: #e30613;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            min-width: 230px;
+            background: #181818;
+            border: 1px solid #4a0707;
+            border-top: 2px solid #e30613;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
+            list-style: none;
+            z-index: 900;
+        }
+        @media (hover: hover) {
+            .nav-links > li.has-dropdown:hover .dropdown-menu {
+                display: block;
+            }
+        }
+        .nav-links > li.has-dropdown.open .dropdown-menu {
+            display: block;
+        }
+        .dropdown-menu li a {
+            display: block;
+            padding: 10px 16px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: 0.4px;
+            color: #eeeeee;
+            border-bottom: 1px solid #262626;
+        }
+        .dropdown-menu li:last-child a {
+            border-bottom: none;
+        }
+        .dropdown-menu li a:hover {
+            background: #e30613;
+            color: #ffffff;
+        }
+
+        .main-wrapper {
+            background: rgba(12, 2, 2, 0.92);
+            padding: 32px 32px 44px 32px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        .page-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 38px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+        .page-subtitle {
+            font-size: 18px;
+            color: #cccccc;
+            margin-bottom: 24px;
+        }
+
+        .team-quick-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 28px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #380707;
+        }
+        .team-quick-nav a {
+            background: #240606;
+            border: 1px solid #571212;
+            color: #ffffff;
+            padding: 6px 13px;
+            border-radius: 3px;
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+        .team-quick-nav a:hover {
+            background: #e30613;
+            border-color: #e30613;
+        }
+
+        .team-list {
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+        }
+
+        .team-card {
+            display: grid;
+            grid-template-columns: 185px 1fr;
+            gap: 24px;
+            align-items: start;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid #3c0a0a;
+            border-left: 4px solid #e30613;
+            border-radius: 4px;
+            padding: 22px 24px;
+            scroll-margin-top: 20px;
+        }
+
+        .team-photo-frame {
+            width: 185px;
+            height: 215px;
+            background: #ffffff;
+            border: 3px solid #888888;
+            border-radius: 4px;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+        }
+        .team-photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: bottom center;
+            display: block;
+        }
+        .team-photo-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #555555;
+            text-align: center;
+            font-weight: 700;
+            font-size: 15px;
+            text-transform: uppercase;
+            gap: 8px;
+        }
+        .team-photo-placeholder i {
+            font-size: 42px;
+            color: #e30613;
+        }
+
+        .team-info-header {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #350909;
+        }
+        .team-info-header h2 {
+            font-size: 27px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #e30613;
+        }
+        .team-role-badge {
+            background: #2b0707;
+            border: 1px solid #631414;
+            color: #f0f0f0;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 10px;
+            border-radius: 3px;
+        }
+
+        .team-bio p {
+            font-size: 17px;
+            color: #dddddd;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .team-bio p:last-child {
+            margin-bottom: 0;
+        }
+        .team-motto {
+            margin-top: 12px !important;
+            color: #ffffff !important;
+            font-weight: 700;
+            font-size: 18px !important;
+            letter-spacing: 0.3px;
+        }
+        .team-pending {
+            color: #9e9e9e !important;
+            font-style: italic;
+        }
+
+        .main-footer { margin-top: 24px; padding-bottom: 36px; }
+        .footer-simple {
+            background: rgba(12, 2, 2, 0.92);
+            border-top: 2px solid #e30613;
+            padding: 20px 28px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #dddddd;
+        }
+
+        @media (max-width: 900px) {
+            .header-grid { grid-template-columns: 1fr; text-align: center; }
+            .presenter-cutout { height: auto; margin-bottom: 10px; }
+            .on-air-section { max-width: 100%; justify-self: stretch; text-align: left; }
+        }
+        @media (max-width: 680px) {
+            .main-wrapper { padding: 22px 16px 32px 16px; }
+            .team-card {
+                grid-template-columns: 1fr;
+                padding: 18px 16px;
+            }
+            .team-photo-frame {
+                width: 170px;
+                height: 195px;
+                margin: 0 auto;
+            }
+            .dropdown-menu { position: static; width: 100%; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="floating-sidebar">
+        <button id="float-play-btn" title="Spustit živé vysílání"><i class="fas fa-play-circle"></i></button>
+    </div>
+
+    <div class="top-utility-bar">
+        <div class="container utility-content">
+            <a href="mailto:radiopuklina@gmail.com"><i class="fas fa-envelope"></i> radiopuklina@gmail.com</a>
+            <a href="napiste-nam.html"><i class="fas fa-pen"></i> Napište nám</a>
+            <a href="#" id="search-trigger"><i class="fas fa-search"></i> Vyhledávání</a>
+        </div>
+    </div>
+
+    <header class="main-header">
+        <div class="container header-grid">
+            <div class="logo-box">
+                <a href="index.html">
+                    <img src="https://github.com/hitpuklina/hitpuklina/blob/main/data/obrazky/logo/HITPUKLINA.png?raw=true" alt="HitPuklína - Ty největší pecky z devadesátek!">
+                </a>
+            </div>
+            
+            <div class="presenter-cutout">
+                <img id="onair-photo" src="" alt="Moderátor" style="display: none;">
+            </div>
+
+            <div class="on-air-section">
+                <div class="air-box" id="presenter-air-box">
+                    <div class="air-time" id="presenter-time-box">
+                        <span id="onair-from">--:--</span>
+                        <hr id="onair-divider">
+                        <span id="onair-to">--:--</span>
+                    </div>
+                    <div class="air-info">
+                        <div class="air-title"><i class="fas fa-user"></i> <span id="onair-presenter">NAČÍTÁM PROGRAM...</span></div>
+                        <div class="air-subtitle" id="onair-show">HITPUKLÍNA</div>
+                        <div class="air-track" id="next-show-row"><i class="fas fa-angle-double-right"></i> <span id="next-show-name"></span></div>
+                    </div>
+                </div>
+
+                <div class="air-box">
+                    <div class="air-time">
+                        <span id="song-from">--:--</span>
+                        <hr>
+                        <span id="song-to">--:--</span>
+                    </div>
+                    <div class="air-info">
+                        <div class="air-title"><i class="fas fa-play-circle"></i> <span id="song-artist">NAČÍTÁM PLAYLIST...</span></div>
+                        <div class="air-subtitle" id="song-title">HITPUKLÍNA LIVE</div>
+                        <div class="air-track">
+                            <i class="fas fa-angle-double-right"></i>
+                            <span class="red-text" id="next-song-artist"></span> <span id="next-song-title"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="live-stream-bar" id="main-live-btn">
+                    <i class="fas fa-play-circle"></i> Poslouchej HitPuklína živě!
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="container nav-flex">
+            <ul class="nav-links">
+                <li><a href="index.html">HOME</a></li>
+                <li class="has-dropdown">
+                    <a href="program.html">PROGRAM <i class="fas fa-caret-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="program.html?porad=hitparada#porad-hitparada">HitParáda</a></li>
+                        <li><a href="program.html?porad=hitrano#porad-hitrano">HitRáno</a></li>
+                        <li><a href="program.html?porad=odpoledni-show#porad-odpoledni-show">Odpolední Show</a></li>
+                        <li><a href="program.html?porad=trance-puklina#porad-trance-puklina">Trance Puklína</a></li>
+                        <li><a href="program.html?porad=jukeboxy#porad-jukeboxy">Jukeboxy</a></li>
+                        <li><a href="program.html?porad=nocni-jukeboxy#porad-nocni-jukeboxy">Noční Jukeboxy</a></li>
+                        <li><a href="program.html?porad=best-of-puklinium#porad-best-of-puklinium">Best Of Puklínium</a></li>
+                        <li><a href="program.html?porad=hitpuklina-dopoledne#porad-hitpuklina-dopoledne">HitPuklína dopoledne</a></li>
+                    </ul>
+                </li>
+                <li><a href="index.html#novinky-souteze">NOVINKY / SOUTĚŽE</a></li>
+                <li class="has-dropdown">
+                    <a href="tym.html" class="active">O RÁDIU <i class="fas fa-caret-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="tym.html">Tým</a></li>
+                        <li><a href="kontakt.html">Kontakt</a></li>
+                        <li><a href="ke-stazeni.html">Ke stažení</a></li>
+                        <li><a href="napiste-nam.html">Napište nám</a></li>
+                    </ul>
+                </li>
+                <li class="has-dropdown">
+                    <a href="obchodni-podminky.html">INZERCE <i class="fas fa-caret-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="obchodni-podminky.html">Obchodní podmínky</a></li>
+                        <li><a href="reklama.html">Reklama v rádiu</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container main-wrapper">
+        <h1 class="page-title">TÝM RÁDIA HITPUKLÍNA</h1>
+        <p class="page-subtitle">Seznamte se s moderátory, DJs a hlasy, které vás provázejí vysíláním ve dne i v noci.</p>
+
+        <div class="team-quick-nav">
+            <a href="#matyas-slamenko">Matyáš Slaměnko</a>
+            <a href="#krystof-slamenko">Kryštof Slaměnko</a>
+            <a href="#sona-chlupacova">Soňa Chlupáčová</a>
+            <a href="#toitoika-zabalena">Toitoika Zabalená</a>
+            <a href="#zdislav-skocdopole">Zdislav Skočdopole</a>
+            <a href="#jezkomil-hnedy">Ježkomil Hnědý</a>
+            <a href="#ptakomir-starik">Ptakomír Stařík</a>
+            <a href="#pinkokolina-slamenkova">Pinkokolína Slaměnková</a>
+            <a href="#kapybara-kapitanova">Kapybara Kapitánová</a>
+            <a href="#bananik-zluty">Banáník Žlutý</a>
+            <a href="#kveta-chorvatova">Květa Chorvátová</a>
+            <a href="#puklina-slamenkova">Puklína Slaměnková</a>
+            <a href="#dj-tulenik">DJ Tuleník</a>
+            <a href="#dj-mandarinka">DJ Mandarinka</a>
+            <a href="#veveruska-oranzikova">Veveruška Oranžíková</a>
+            <a href="#pandik-hovorka">Pandík Hovorka</a>
+        </div>
+
+        <div class="team-list">
+
+            <!-- 1. Matyáš Slaměnko -->
+            <article class="team-card" id="matyas-slamenko">
+                <div class="team-photo-frame">
+                    <img src="https://raw.githubusercontent.com/hitpuklina/hitpuklina/refs/heads/main/data/obrazky/moderatori/2025_new/matyas-slamenko/matyas_vysila.png" alt="Matyáš Slaměnko">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>Matyáš Slaměnko</h2>
+                        <span class="team-role-badge">Zakladatel &amp; Odpolední SHOW</span>
+                    </div>
+                    <div class="team-bio">
+                        <p>Matyáš Slaměnko je moderátor a zakladatel rozhlasového projektu HitPuklína, který se věnuje především hudbě, zábavě a rozhlasové tvorbě.</p>
+                        <p>Matyáš má rád svět rádia a všechno, co k němu patří – od moderování přes přípravu hudebního programu až po tvorbu znělek, jinglů a dalších rozhlasových prvků.</p>
+                        <p>Za projektem HitPuklína stojí nejen jako moderátor, ale také jako jeho provozovatel a člověk, který se podílí na jeho technickém i programovém fungování.</p>
+                        <p>Jeho moderátorský styl kombinuje přirozenost, humor, energii a chuť komunikovat s posluchači. V hudebním výběru má rád především známé hity 90. let, taneční hudbu i současné populární skladby.</p>
+                        <p>Jedním z jeho moderátorských projektů je Odpolední SHOW, ve které chce posluchačům zpříjemňovat odpoledne hudbou, zajímavostmi a odlehčeným povídáním.</p>
+                        <p>Matyášovým cílem je budovat rádio, které nebude jen přehrávat písničky, ale bude mít vlastní osobnost, atmosféru a charakter.</p>
+                        <p class="team-motto">HitPuklína – rádio, které má svůj styl. 🎧</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 2. Kryštof Slaměnko -->
+            <article class="team-card" id="krystof-slamenko">
+                <div class="team-photo-frame">
+                    <img src="https://raw.githubusercontent.com/hitpuklina/hitpuklina/refs/heads/main/data/obrazky/moderatori/2025_new/krystof-slamenko/krystof_vysila.png" alt="Kryštof Slaměnko">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>Kryštof Slaměnko</h2>
+                        <span class="team-role-badge">Odpolední Show &amp; Záskoky</span>
+                    </div>
+                    <div class="team-bio">
+                        <p>Kryštof je součástí moderátorského týmu Rádia HitPuklína, kde doplňuje hlavního moderátora Matyáše Slaměnko.</p>
+                        <p>Kryštof Slaměnko působí v Rádiu HitPuklína jako spolumoderátor a zároveň zastává roli náhradního moderátora. Jeho pravidelným vysílacím časem je čtvrteční a páteční Odpolední Show, ve které přináší posluchačům další moderátorský hlas a trochu jiný pohled na rozhlasový program společně s Kachnunkou Kachnunkovou.</p>
+                        <p>Společně s Kachnunkou se podílí na vytváření příjemné atmosféry, kterou si posluchači mohou užít při poslechu HitPuklíny.</p>
+                        <p>Kromě pravidelného čtvrtečního a pátečního vysílání může Kryštof zastoupit jakéhokoliv moderátora v případě jeho nepřítomnosti a zajistit tak kontinuitu vysílání.</p>
+                        <p class="team-motto">Kryštof Slaměnko – další hlas, který patří k HitPuklíně! 🎧</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 3. Soňa Chlupáčová -->
+            <article class="team-card" id="sona-chlupacova">
+                <div class="team-photo-frame">
+                    <img src="https://raw.githubusercontent.com/hitpuklina/hitpuklina/refs/heads/main/data/obrazky/moderatori/2025_new/sona-chlupacova/sona_vysila.png" alt="Soňa Chlupáčová">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>Soňa Chlupáčová</h2>
+                        <span class="team-role-badge">Večerní Jukeboxy</span>
+                    </div>
+                    <div class="team-bio">
+                        <p>Soňa je součástí moderátorského týmu Rádia HitPuklína a provází posluchače večerním hudebním programem.</p>
+                        <p>Soňa Chlupáčová patří mezi hlasy Rádia HitPuklína. Od pondělí do pátku se stará o večerní hudební blok Jukebox, který posluchačům zpříjemňuje čas mezi šestou a desátou hodinou večerní.</p>
+                        <p>Jejím hlavním úkolem je doprovázet posluchače při večerním poslechu a přinášet jim pestrý hudební výběr plný známých hitů a oblíbených melodií.</p>
+                        <p>Večerní Jukebox je ideální příležitostí odpočinout si po náročném dni, naladit se na příjemnou atmosféru a nechat se unášet hudbou.</p>
+                        <p class="team-motto">Soňa Chlupáčová – vaše večery s HitPuklínou! 🎶</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 4. Toitoika Zabalená -->
+            <article class="team-card" id="toitoika-zabalena">
+                <div class="team-photo-frame">
+                    <img src="https://raw.githubusercontent.com/hitpuklina/hitpuklina/refs/heads/main/data/obrazky/moderatori/2025_new/toitoika-zabalena/toitoika_vysila.png" alt="Toitoika Zabalená">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>Toitoika Zabalená</h2>
+                        <span class="team-role-badge">HitPuklína dopoledne</span>
+                    </div>
+                    <div class="team-bio">
+                        <p>Toitoika Zabalená je moderátorkou dopoledního vysílání Rádia HitPuklína. Od pondělí do pátku provází posluchače čtyřhodinovým pořadem HitPuklína dopoledne, který přináší hudbu, zajímavosti a odlehčenou zábavu do každodenního dne.</p>
+                        <p>Nedílnou součástí jejího vysílání jsou také pravidelné rubriky. Jednou z nich je oblíbené Moudro dne, které přichází vždy po 13:20. Posluchačům nabízí krátkou myšlenku, inspiraci, někdy také pořádnou dávku humoru a nadhledu.</p>
+                        <p>Toitoika se stará o to, aby dopoledne na HitPuklíně nebylo jen o přehrávání písniček, ale také o dobré náladě a zajímavém rozhlasovém obsahu.</p>
+                        <p class="team-motto">Toitoika Zabalená – dopoledne, které má šťávu! ☀️🎶</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 5. Zdislav Skočdopole -->
+            <article class="team-card" id="zdislav-skocdopole">
+                <div class="team-photo-frame">
+                    <img src="https://raw.githubusercontent.com/hitpuklina/hitpuklina/refs/heads/main/data/obrazky/moderatori/2025_new/zdislav-skocdopole/zdislav_vysila.png" alt="Zdislav Skočdopole">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>Zdislav Skočdopole</h2>
+                        <span class="team-role-badge">Noční Jukeboxy</span>
+                    </div>
+                    <div class="team-bio">
+                        <p>Zdislav Skočdopole je nočním moderátorem Rádia HitPuklína. Jeho vysílání začíná přesně o půlnoci z úterý na středu a pokračuje až do šesté hodiny ranní.</p>
+                        <p>V pořadu Noční Jukeboxy doprovází posluchače během nočních a brzkých ranních hodin. Hlavní náplní jeho vysílání je plnění hudebních přání posluchačů, kteří si mohou nechat zahrát své oblíbené skladby.</p>
+                        <p>Ať už někdo pracuje na noční směně, cestuje, nebo si jen užívá klidnou noc, Zdislav mu dělá hudební společnost a stará se o příjemnou atmosféru.</p>
+                        <p>Jeho úkolem je udržovat noční vysílání HitPuklíny v chodu a dokazovat, že na dobré hudební přání není nikdy pozdě.</p>
+                        <p class="team-motto">Zdislav Skočdopole – když ostatní spí, HitPuklína plní hudební přání! 🌙🎶</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 6. Ježkomil Hnědý -->
+            <article class="team-card" id="jezkomil-hnedy">
+                <div class="team-photo-frame">
+                    <img src="https://github.com/hitpuklina/hitpuklina/blob/main/data/obrazky/moderatori/2025_new/jezkomil-hnedy/jezkomil_vysila.png?raw=true" alt="Ježkomil Hnědý">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>Ježkomil Hnědý</h2>
+                        <span class="team-role-badge">Noční Jukeboxy &amp; Jukeboxy</span>
+                    </div>
+                    <div class="team-bio">
+                        <p>Ježkomil Hnědý je jedním z nočních hlasů Rádia HitPuklína. Posluchačům dělá hudební společnost hned ve dvou vysílacích blocích během týdne.</p>
+                        <p>V noci z neděle na pondělí od 00:00 do 06:00 provází posluchače pořadem Noční Jukeboxy, zatímco v sobotu od 18:00 do 23:59 se věnuje pořadu Jukeboxy.</p>
+                        <p>V obou pořadech hrají hlavní roli hudební přání posluchačů. Ježkomil vybírá a pouští oblíbené skladby, aby si každý mohl užít hudbu přesně podle svého gusta.</p>
+                        <p>Ať už posluchači tráví sobotní večer doma, nebo začínají nový týden během noční směny, Ježkomil jim přináší pořádnou porci hudební společnosti.</p>
+                        <p class="team-motto">Ježkomil Hnědý – vaše přání, naše hudba! 🎶</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 7. Ptakomír Stařík -->
+            <article class="team-card" id="ptakomir-starik">
+                <div class="team-photo-frame">
+                    <img src="https://raw.githubusercontent.com/hitpuklina/hitpuklina/refs/heads/main/data/obrazky/moderatori/2025_new/ptakomir-starik/ptakomir_vysila.png" alt="Ptakomír Stařík">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>Ptakomír Stařík</h2>
+                        <span class="team-role-badge">HitRáno &amp; Puklínský hity</span>
+                    </div>
+                    <div class="team-bio">
+                        <p>Ptakomír Stařík je ranním moderátorem Rádia HitPuklína. Od pondělí do pátku společně s Pinkokolínou Slaměnkovou provází posluchače pořadem HitRáno, který vysílá každý všední den od 6:00 do 10:00.</p>
+                        <p>Ranní vysílání není jen o hudbě a příjemném probouzení. Ptakomír se společně s Pinkokolínou stará také o zábavné soutěže a pravidelné rubriky, které posluchačům zpestřují začátek dne.</p>
+                        <p>Mezi oblíbené rubriky patří Dozpívej to, která přichází v úterý a ve čtvrtek po 8. hodině, a Písničkový chyták, který si posluchači mohou vychutnat v pondělí a v pátek rovněž po 8. hodině.</p>
+                        <p>Středeční dopoledne pak patří rubrice Hitni to, známé také jako „Lepší než originál“, která přichází po 9. hodině a dává prostor hudebním verzím, které se snaží překonat původní předlohu.</p>
+                        <p>Ptakomír ale nezůstává pouze u ranního vysílání. Posluchači ho mohou slyšet také o víkendech, v sobotu a v neděli od 12:00 do 14:00, v pořadu PUKLÍNSKÝ HITY.</p>
+                        <p>V tomto pořadu se podává pestrá směs hudby, hudebních přání v podobě Jukeboxu, tipů na zajímavé výlety a aktuálních informací o počasí a dopravě.</p>
+                        <p>Sobotní vysílání rubriky NEJpuklínovatější písničky je věnováno repríze.</p>
+                        <p>Ptakomírův úkol je jasný – společně s Pinkokolínou nastartovat posluchačům den, zpříjemnit jim víkend a postarat se o to, aby na HitPuklíně nikdy nebyla nuda.</p>
+                        <p class="team-motto">Ptakomír Stařík – probuďte se s HitRánem a užijte si víkend s PUKLÍNSKÝMI HITY! ☀️🎙️</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 8. Pinkokolína Slaměnková -->
+            <article class="team-card" id="pinkokolina-slamenkova">
+                <div class="team-photo-frame">
+                    <img src="https://github.com/hitpuklina/hitpuklina/blob/main/data/obrazky/moderatori/2025_new/pinkokolina-slamenkova/pinkokolina_vysila.png?raw=true" alt="Pinkokolína Slaměnková">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>Pinkokolína Slaměnková</h2>
+                        <span class="team-role-badge">HitRáno &amp; HitParáda</span>
+                    </div>
+                    <div class="team-bio">
+                        <p>Pinkokolína Slaměnková je jednou z hlavních moderátorek Rádia HitPuklína. Od pondělí do pátku společně s Ptakomírem Staříkem provází posluchače ranním pořadem HitRáno, který vysílá každý všední den od 6:00 do 10:00.</p>
+                        <p>Ranní vysílání přináší posluchačům pořádnou porci hudby, zábavy, humoru a pravidelných soutěžních rubrik. Pinkokolína se aktivně podílí na jejich přípravě i moderování.</p>
+                        <p>Společně s Ptakomírem uvádí rubriky Dozpívej to (úterý a čtvrtek po 8. hodině), Písničkový chyták (pondělí a pátek po 8. hodině) a Hitni to – Lepší než originál (středa po 9. hodině).</p>
+                        <p>Pinkokolína má na starosti také samostatné vysílání hudební rubriky NEJpuklínovatější písničky, kterou uvádí každou středu od 17:00 do 18:00. V ní představuje hudební výběr těch nejpuklínovatějších skladeb a přináší posluchačům pravidelnou dávku oblíbených hitů.</p>
+                        <p>Její moderátorský čas je spojený s dobrou náladou, hudbou a zábavou. Společně s Ptakomírem se stará o to, aby každé ráno na HitPuklíně začínalo ve správném rytmu.</p>
+                        <p class="team-motto">Pinkokolína Slaměnková – probuďte se, zazpívejte si a nalaďte se na HitPuklínu! ☀️🎶</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 9. Kapybara Kapitánová -->
+            <article class="team-card" id="kapybara-kapitanova">
+                <div class="team-photo-frame">
+                    <img src="https://github.com/hitpuklina/hitpuklina/blob/main/data/obrazky/moderatori/2025_new/kapybara-kapitanova/kapybara_vysila.png?raw=true" alt="Kapybara Kapitánová">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>Kapybara Kapitánová</h2>
+                        <span class="team-role-badge">Noční Jukeboxy &amp; Dance Mega Aktivia</span>
+                    </div>
+                    <div class="team-bio">
+                        <p>Kapybara Kapitánová je moderátorkou Rádia HitPuklína, která pochází z chorvatského přímořského města Biograd na Moru. Do vysílání přináší mezinárodní nádech, hudební pestrost a pořádnou dávku taneční energie.</p>
+                        <p>Každý čtvrtek od půlnoci do šesté hodiny ranní provází posluchače pořadem Noční Jukeboxy, ve kterém plní jejich hudební přání a pouští oblíbené skladby i během nočních hodin.</p>
+                        <p>Její druhý vysílací blok patří taneční hudbě. Každou středu od 22:00 do 23:59 uvádí pořad DANCE MEGA AKTIVIA, který je věnovaný energickým rytmům, tanečním hitům a pořádné hudební jízdě.</p>
+                        <p>Kapybara tak na HitPuklíně spojuje noční hudební přání s taneční atmosférou a dokazuje, že hudba nezná hranice.</p>
+                        <p class="team-motto">Kapybara Kapitánová – od chorvatského pobřeží až na taneční vlnu HitPuklíny! 🌴🎧</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 10. Banáník Žlutý -->
+            <article class="team-card" id="bananik-zluty">
+                <div class="team-photo-frame">
+                    <img src="https://github.com/hitpuklina/hitpuklina/blob/main/data/obrazky/moderatori/2025_new/bananik-zluty/bananik_vysila.png?raw=true" alt="Banáník Žlutý">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>Banáník Žlutý</h2>
+                        <span class="team-role-badge">Noční Jukeboxy</span>
+                    </div>
+                    <div class="team-bio">
+                        <p>Banáník Žlutý je jedním z nočních moderátorem Rádia HitPuklína. Posluchačům dělá společnost v noci ze čtvrtka na pátek, kdy od půlnoci až do šesté hodiny ranní provází pořadem Noční Jukeboxy.</p>
+                        <p>Hlavní náplní jeho vysílání je plnění hudebních přání posluchačů. Ti si mohou nechat zahrát své oblíbené skladby a zpříjemnit si tak noční hodiny hudbou přesně podle svého gusta.</p>
+                        <p>Ať už posluchači tráví noc doma, na cestách, nebo v práci, Banáník se postará o to, aby jim nechyběla hudební společnost.</p>
+                        <p>Jeho vysílání dokazuje, že na HitPuklíně se hudební přání plní i tehdy, když většina světa spí.</p>
+                        <p class="team-motto">Banáník Žlutý – čtvrteční noc patří vašim hudebním přáním! 🍌🎶</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 11. Květa Chorvátová -->
+            <article class="team-card" id="kveta-chorvatova">
+                <div class="team-photo-frame">
+                    <img src="https://github.com/hitpuklina/hitpuklina/blob/main/data/obrazky/moderatori/2025_new/kveta-chorvatova/kveta_vysila.png?raw=true" alt="Květa Chorvátová">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>Květa Chorvátová</h2>
+                        <span class="team-role-badge">Noční Jukeboxy &amp; Puklínský hity</span>
+                    </div>
+                    <div class="team-bio">
+                        <p>Květa Chorvátová je moderátorkou Rádia HitPuklína chorvatského původu. Její domovinou je malebné přímořské městečko Pakoštane, odkud si přináší kousek chorvatské atmosféry i do českého rozhlasového vysílání.</p>
+                        <p>Posluchači ji mohou slyšet v pořadu Noční Jukeboxy, který moderuje v noci z pondělí na úterý od 00:00 do 06:00. Každou neděli pak usedá k mikrofonu v pořadu PUKLÍNSKÝ HITY, který vysílá od 7:00 do 12:00. V něm nechybí hudba, zábava, hudební přání ani další zajímavosti.</p>
+                        <p>Květa je však známá také jedním opravdu neobyčejným cestovatelským příběhem. Během návštěvy své domovské země se totiž rozhodla vrátit do Česka poněkud netradičním způsobem. Moderátor Matyáš ji při nástupu do autobusu umístil do úložného prostoru nad sedačkami. Květa si z něj ale udělala vlastní malou diskotéku!</p>
+                        <p>Její cesta vedla z chorvatského Pakoštane přes Maďarsko a Slovensko až do České republiky. Autobusem projela Prahou a Karlovými Vary a její putování skončilo až v Ústí nad Labem.</p>
+                        <p>A to nejlepší? Květa po celou dobu nikomu nic neřekla, nijak se nepřipomínala a nechala všechny v naprostém nevědomí. Nakonec se zcela nečekaně objevila přímo v kanceláři cestovní kanceláře Iveria Travel.</p>
+                        <p>Od té doby je jasné, že Květa není jen moderátorkou, ale také cestovatelkou, která se jen tak neztratí. Ať už se vydá kamkoliv, vždycky si s sebou přiveze pořádnou dávku překvapení!</p>
+                        <p class="team-motto">Květa Chorvátová – z Pakoštane až do HitPuklíny. A někdy i přes půl Evropy v úložném prostoru! 🇭🇷🎶</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 12. Puklína Slaměnková -->
+            <article class="team-card" id="puklina-slamenkova">
+                <div class="team-photo-frame">
+                    <img src="https://github.com/hitpuklina/hitpuklina/blob/main/data/obrazky/moderatori/2025_new/puklina-slamenkova/puklina_vysila.png?raw=true" alt="Puklína Slaměnková">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>Puklína Slaměnková</h2>
+                        <span class="team-role-badge">Víkendové Puklínský hity</span>
+                    </div>
+                    <div class="team-bio">
+                        <p>Puklína Slaměnková je moderátorkou Rádia HitPuklína a jednou z nejvýraznějších osobností jeho moderátorského týmu. Každou sobotu a neděli od 14:00 do 18:00 provází posluchače víkendovým pořadem PUKLÍNSKÝ HITY, ve kterém nechybí hudba, zábava a příjemná víkendová atmosféra.</p>
+                        <p>Puklína je známá především svou dobrodružnou povahou a mimořádnou zálibou v cestování. Během svých výprav už málem skočila z lodi, bez zjevného důvodu odletěla do Monaka a jednou se jí podařilo málem rozbít polovinu bytu. Přesto všechno zůstává oblíbenou součástí rodiny HitPuklíny.</p>
+                        <p>Je dcerou moderátora Matyáše Slaměnka a její srdce patří Banáníkovi Žlutému, do kterého je beznadějně zamilovaná.</p>
+                        <p>Její cestovatelské zkušenosti jsou skutečně pozoruhodné. Zavítala do Vysokých Tater, vystoupala až na Gerlachovský štít a dokonce si vybudovala vlastní domov na Baltském moři. Přestože procestovala pořádný kus světa, stále zůstává bydlet s námi.</p>
+                        <p>Puklína je zkrátka důkazem, že na dobrodružství není potřeba cestovat daleko. Někdy stačí loď, letenka do Monaka nebo jen obyčejný den doma.</p>
+                        <p class="team-motto">Puklína Slaměnková – malá moderátorka, velká cestovatelka a velká láska Banáníka! 🌍🍌🎙️</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 13. DJ Tuleník -->
+            <article class="team-card" id="dj-tulenik">
+                <div class="team-photo-frame">
+                    <img src="https://github.com/hitpuklina/hitpuklina/blob/main/data/obrazky/moderatori/2026/tulenik-slamenko/tulenik_vysila.png?raw=true" alt="DJ Tuleník">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>DJ Tuleník</h2>
+                        <span class="team-role-badge">Trance Puklína</span>
+                    </div>
+                    <div class="team-bio">
+                        <p class="team-pending">Profil moderátora připravujeme.</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 14. DJ Mandarinka (Kapybuška Mandarinková) -->
+            <article class="team-card" id="dj-mandarinka">
+                <div class="team-photo-frame">
+                    <div class="team-photo-placeholder">
+                        <i class="fas fa-microphone-alt"></i>
+                        <span>DJ Mandarinka</span>
+                    </div>
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>DJ Mandarinka (Kapybuška Mandarinková)</h2>
+                        <span class="team-role-badge">Maximální Hity</span>
+                    </div>
+                    <div class="team-bio">
+                        <p>Kapybuška Mandarinková je moderátorkou Rádia HitPuklína, která se pravidelně objevuje ve středečním vysílání. Každou středu od 14:00 do 15:00 uvádí hudební pořad MAXIMÁLNÍ HITY, ve kterém posluchačům servíruje pořádnou porci oblíbených skladeb.</p>
+                        <p>Její původ zůstává jednou z největších záhad celého moderátorského týmu. Nikdo přesně neví, kde se narodila, odkud přišla ani jak se vlastně dostala do HitPuklíny. Jediné, co o ní bezpečně víme, je její nezaměnitelná přítomnost a poněkud netradiční vzhled.</p>
+                        <p>Mezi ostatními moderátory je známá jako záhadná hnědá koule, jejíž životopis by vydal na pořádnou detektivku. Pátrání po jejím rodišti zatím nepřineslo žádné výsledky.</p>
+                        <p>Přesto má v programu HitPuklíny své pevné místo a každou středu dokazuje, že k moderování není potřeba znát ani vlastní rodný list.</p>
+                        <p class="team-motto">Kapybuška Mandarinková – její původ je záhadou, její hity nikoliv! 🟤🎶</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 15. Veveruška Oranžíková -->
+            <article class="team-card" id="veveruska-oranzikova">
+                <div class="team-photo-frame">
+                    <img src="https://github.com/hitpuklina/hitpuklina/blob/main/data/obrazky/moderatori/2026/veveruska-oranzikova/veveruska_vysila.png?raw=true" alt="Veveruška Oranžíková">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>Veveruška Oranžíková</h2>
+                        <span class="team-role-badge">Náhradnice</span>
+                    </div>
+                    <div class="team-bio">
+                        <p class="team-pending">Náhradnice – profil moderátorky připravujeme.</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 16. Pandík Hovorka -->
+            <article class="team-card" id="pandik-hovorka">
+                <div class="team-photo-frame">
+                    <img src="https://github.com/hitpuklina/hitpuklina/blob/main/data/obrazky/moderatori/2026/pandik-hovorka/pandik_vysila.png?raw=true" alt="Pandík Hovorka">
+                </div>
+                <div class="team-info">
+                    <div class="team-info-header">
+                        <h2>Pandík Hovorka</h2>
+                        <span class="team-role-badge">Náhradník</span>
+                    </div>
+                    <div class="team-bio">
+                        <p class="team-pending">Náhradník – profil moderátora připravujeme.</p>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-simple">
+                Rádio HitPuklína - Ty největší pecky z devadesátek!
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const PROGRAM_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTrf7qr_vr2OVFTYSsqCZCow8n9oAHv-ZgvHfnq-MBPO1AyqkmYXJxT0U9YMfJL_ezuS818QjmzJuJf/pub?gid=0&single=true&output=csv';
+        const PLAYLIST_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCB4dAEzz6N1jsAaQUD6St7y3iqRnLGd1D4oezpKElVWz5ZHHps1imJvpvgwUwOwdryGr2KMksjHJM/pub?gid=0&single=true&output=csv';
+        const MIKROFON_2359_PHOTO = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/obrazky/moderatori/_vysila/mikrofon.png';
+
+        function initDropdowns() {
+            const dropdowns = document.querySelectorAll('.nav-links > li.has-dropdown');
+            dropdowns.forEach(item => {
+                const trigger = item.querySelector(':scope > a');
+                trigger.addEventListener('click', (e) => {
+                    if (window.matchMedia('(hover: none)').matches || window.innerWidth <= 600) {
+                        if (!item.classList.contains('open')) {
+                            e.preventDefault();
+                            dropdowns.forEach(other => { if (other !== item) other.classList.remove('open'); });
+                            item.classList.add('open');
+                        }
+                    }
+                });
+            });
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.has-dropdown')) {
+                    dropdowns.forEach(item => item.classList.remove('open'));
+                }
+            });
+        }
+
+        function parseCSV(text) {
+            const firstLine = text.split(/\r?\n/)[0] || '';
+            const delimiter = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+            const rows = [];
+            let row = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                const nextChar = text[i + 1];
+
+                if (char === '"') {
+                    if (inQuotes && nextChar === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (char === delimiter && !inQuotes) {
+                    row.push(current.trim());
+                    current = '';
+                } else if ((char === '\r' || char === '\n') && !inQuotes) {
+                    if (char === '\r' && nextChar === '\n') i++;
+                    row.push(current.trim());
+                    if (row.some(cell => cell !== '')) rows.push(row);
+                    row = [];
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            if (current !== '' || row.length > 0) {
+                row.push(current.trim());
+                if (row.some(cell => cell !== '')) rows.push(row);
+            }
+            return rows;
+        }
+
+        function formatTimeNoLeadingZero(timeStr) {
+            if (!timeStr) return '--:--';
+            const clean = timeStr.trim();
+            const match = clean.match(/^0?(\d{1,2}):(\d{2})$/);
+            if (!match) return clean;
+            const hours = parseInt(match[1], 10);
+            const minutes = match[2];
+            return `${hours}:${minutes}`;
+        }
+
+        function timeToMinutes(timeStr) {
+            if (!timeStr) return 0;
+            const parts = timeStr.split(':');
+            const h = parseInt(parts[0], 10) || 0;
+            const m = parseInt(parts[1], 10) || 0;
+            return h * 60 + m;
+        }
+
+        function isSameCzechDate(csvDateStr, dateObj) {
+            if (!csvDateStr) return false;
+            const clean = csvDateStr.replace(/\s+/g, '');
+            if (clean.includes('.')) {
+                const parts = clean.split('.');
+                if (parts.length < 3) return false;
+                return parseInt(parts[0], 10) === dateObj.getDate() &&
+                       parseInt(parts[1], 10) === (dateObj.getMonth() + 1) &&
+                       parseInt(parts[2], 10) === dateObj.getFullYear();
+            }
+            if (clean.includes('-')) {
+                const parts = clean.split('-');
+                if (parts.length < 3) return false;
+                return parseInt(parts[2], 10) === dateObj.getDate() &&
+                       parseInt(parts[1], 10) === (dateObj.getMonth() + 1) &&
+                       parseInt(parts[0], 10) === dateObj.getFullYear();
+            }
+            return false;
+        }
+
+        function isTimeInSlot(startStr, endStr, currentMinutes) {
+            const startMin = timeToMinutes(startStr);
+            let endMin = timeToMinutes(endStr);
+
+            if (endMin <= startMin) {
+                if (endMin === 0) {
+                    endMin = 24 * 60;
+                } else {
+                    return currentMinutes >= startMin || currentMinutes < endMin;
+                }
+            }
+            return currentMinutes >= startMin && currentMinutes < endMin;
+        }
+
+        async function loadCurrentProgram() {
+            const now = new Date();
+            const isExact2359 = now.getHours() === 23 && now.getMinutes() === 59;
+
+            const airBoxEl = document.getElementById('presenter-air-box');
+            const fromEl = document.getElementById('onair-from');
+            const dividerEl = document.getElementById('onair-divider');
+            const toEl = document.getElementById('onair-to');
+            const presenterEl = document.getElementById('onair-presenter');
+            const showEl = document.getElementById('onair-show');
+            const nextShowRowEl = document.getElementById('next-show-row');
+            const nextShowNameEl = document.getElementById('next-show-name');
+            const photoEl = document.getElementById('onair-photo');
+
+            if (isExact2359) {
+                airBoxEl.classList.add('is-2359');
+                fromEl.textContent = '';
+                fromEl.style.display = 'none';
+                dividerEl.className = 'dots-only';
+                toEl.textContent = '23:59';
+                toEl.className = 'time-2359';
+                toEl.style.display = 'block';
+
+                presenterEl.textContent = 'AUTOMAT';
+                showEl.textContent = 'TO NEJLEPŠÍ OD 90.LET';
+                nextShowRowEl.style.display = 'none';
+
+                photoEl.src = MIKROFON_2359_PHOTO;
+                photoEl.alt = 'AUTOMAT';
+                photoEl.style.display = 'block';
+                return;
+            }
+
+            airBoxEl.classList.remove('is-2359');
+            fromEl.style.display = 'block';
+            dividerEl.className = '';
+            toEl.className = '';
+            toEl.style.display = 'block';
+            nextShowRowEl.style.display = 'block';
+
+            try {
+                const sep = PROGRAM_CSV_URL.includes('?') ? '&' : '?';
+                const response = await fetch(`${PROGRAM_CSV_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
+                const csvText = await response.text();
+                const rows = parseCSV(csvText);
+                if (rows.length < 2) return;
+
+                const daysCZ = ['NEDĚLE', 'PONDĚLÍ', 'ÚTERÝ', 'STŘEDA', 'ČTVRTEK', 'PÁTEK', 'SOBOTA'];
+                const currentDay = daysCZ[now.getDay()];
+                const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+                let changeIndex = -1;
+                let standardIndex = -1;
+
+                for (let i = 1; i < rows.length; i++) {
+                    const cols = rows[i];
+                    const mode = (cols[0] || '').toUpperCase().trim();
+                    const rowDay = (cols[1] || '').toUpperCase().trim();
+                    if (rowDay !== currentDay) continue;
+
+                    if (isTimeInSlot(cols[2], cols[3], currentMinutes)) {
+                        if (mode === 'ZMĚNA' || mode === 'ZMENA') {
+                            changeIndex = i;
+                            break;
+                        }
+                        if (standardIndex === -1) {
+                            standardIndex = i;
+                        }
+                    }
+                }
+
+                let activeIndex = changeIndex !== -1 ? changeIndex : standardIndex;
+
+                if (activeIndex === -1) {
+                    const foundToday = rows.findIndex((r, idx) => idx > 0 && (r[1] || '').toUpperCase().trim() === currentDay);
+                    activeIndex = foundToday !== -1 ? foundToday : 1;
+                }
+
+                const activeSlot = rows[activeIndex];
+                if (activeSlot) {
+                    fromEl.textContent = formatTimeNoLeadingZero(activeSlot[2]);
+                    toEl.textContent = formatTimeNoLeadingZero(activeSlot[3]);
+                    showEl.textContent = activeSlot[4] || 'HITPUKLÍNA';
+                    presenterEl.textContent = activeSlot[5] || 'HUDBA NONSTOP';
+
+                    let nextSlot = null;
+                    for (let j = activeIndex + 1; j < rows.length; j++) {
+                        if ((rows[j][1] || '').toUpperCase().trim() === (activeSlot[1] || '').toUpperCase().trim()) {
+                            nextSlot = rows[j];
+                            break;
+                        }
+                    }
+                    if (!nextSlot && rows[activeIndex + 1]) {
+                        nextSlot = rows[activeIndex + 1];
+                    }
+                    nextShowNameEl.textContent = nextSlot ? (nextSlot[4] || '') : '';
+
+                    const photoUrl = activeSlot[6];
+                    if (photoUrl) {
+                        photoEl.src = photoUrl;
+                        photoEl.alt = activeSlot[5] || 'Moderátor';
+                        photoEl.style.display = 'block';
+                    }
+                }
+            } catch (error) {
+                console.error('Chyba při načítání programu:', error);
+                presenterEl.textContent = 'HITPUKLÍNA LIVE';
+            }
+        }
+
+        async function loadCurrentSong() {
+            const songFromEl = document.getElementById('song-from');
+            const songToEl = document.getElementById('song-to');
+            const songArtistEl = document.getElementById('song-artist');
+            const songTitleEl = document.getElementById('song-title');
+            const nextSongArtistEl = document.getElementById('next-song-artist');
+            const nextSongTitleEl = document.getElementById('next-song-title');
+
+            try {
+                const sep = PLAYLIST_CSV_URL.includes('?') ? '&' : '?';
+                const response = await fetch(`${PLAYLIST_CSV_URL}${sep}t=${Date.now()}&r=${Math.random().toString(36).slice(2, 8)}`, { cache: 'no-store' });
+                const csvText = await response.text();
+                const rows = parseCSV(csvText);
+                if (rows.length < 2) return;
+
+                const now = new Date();
+                const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+                const dataRows = rows.slice(1).filter(cols => cols[2] || cols[3]);
+                const todayRows = dataRows.filter(cols => isSameCzechDate(cols[4], now));
+                const sourceRows = todayRows.length > 0 ? todayRows : dataRows;
+
+                const items = sourceRows
+                    .map(cols => {
+                        const startMin = timeToMinutes(cols[0]);
+                        let endMin = timeToMinutes(cols[1]);
+                        if (endMin === 0 && startMin > 0) endMin = 24 * 60;
+                        return { cols, startMin, endMin };
+                    })
+                    .sort((a, b) => a.startMin - b.startMin);
+
+                if (items.length === 0) return;
+
+                let currentIdx = -1;
+                let finishingIdx = -1;
+
+                for (let i = 0; i < items.length; i++) {
+                    const item = items[i];
+                    if (currentMinutes === item.endMin) {
+                        finishingIdx = i;
+                    }
+                    if (currentMinutes >= item.startMin && currentMinutes < item.endMin) {
+                        currentIdx = i;
+                    }
+                }
+
+                if (finishingIdx !== -1) {
+                    const finishedItem = items[finishingIdx];
+                    const nextItem = items[finishingIdx + 1];
+
+                    songFromEl.textContent = '';
+                    songToEl.textContent = '';
+                    songArtistEl.textContent = 'Rádio HitPuklína';
+                    songTitleEl.textContent = 'To nejlepší od Puklínských let';
+
+                    if (nextItem) {
+                        nextSongArtistEl.textContent = nextItem.cols[2] || '';
+                        nextSongTitleEl.textContent = nextItem.cols[3] || '';
+                    } else {
+                        nextSongArtistEl.textContent = finishedItem.cols[5] || '';
+                        nextSongTitleEl.textContent = finishedItem.cols[6] || '';
+                    }
+                    return;
+                }
+
+                if (currentIdx === -1) {
+                    currentIdx = items.findIndex(item => item.startMin > currentMinutes);
+                }
+                if (currentIdx === -1) {
+                    currentIdx = items.length - 1;
+                }
+
+                const activeItem = items[currentIdx];
+                const nextItem = items[currentIdx + 1];
+
+                songFromEl.textContent = formatTimeNoLeadingZero(activeItem.cols[0]);
+                songToEl.textContent = formatTimeNoLeadingZero(activeItem.cols[1]);
+                songArtistEl.textContent = activeItem.cols[2] || 'HITPUKLÍNA';
+                songTitleEl.textContent = activeItem.cols[3] || 'HRAJEME PRO VÁS';
+
+                if (nextItem) {
+                    nextSongArtistEl.textContent = nextItem.cols[2] || '';
+                    nextSongTitleEl.textContent = nextItem.cols[3] || '';
+                } else {
+                    nextSongArtistEl.textContent = activeItem.cols[5] || '';
+                    nextSongTitleEl.textContent = activeItem.cols[6] || '';
+                }
+            } catch (error) {
+                console.error('Chyba při načítání playlistu:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDropdowns();
+            loadCurrentProgram();
+            loadCurrentSong();
+
+            setInterval(() => {
+                loadCurrentProgram();
+                loadCurrentSong();
+            }, 60000);
+
+            [document.getElementById('main-live-btn'), document.getElementById('float-play-btn')].forEach(btn => {
+                btn.addEventListener('click', () => {
+                    alert('Spouštím živé vysílání rádia HitPuklína!');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
