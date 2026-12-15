@@ -154,15 +154,60 @@
 
         .main-nav {
             background: #111111; border-top: 2px solid #e30613; border-bottom: 1px solid #2a2a2a;
+            position: relative; z-index: 500;
         }
         .nav-flex { display: flex; justify-content: flex-start; align-items: center; }
-        .nav-links { list-style: none; display: flex; flex-wrap: wrap; }
-        .nav-links li a {
-            display: block; padding: 12px 15px; font-family: 'Barlow Condensed', sans-serif;
+        .nav-links { list-style: none; display: flex; flex-wrap: wrap; align-items: center; }
+        .nav-links > li { position: relative; }
+        .nav-links > li > a {
+            display: block; padding: 12px 18px; font-family: 'Barlow Condensed', sans-serif;
             font-weight: 700; font-size: 16px; letter-spacing: 0.6px; color: #ffffff;
+            text-transform: uppercase;
         }
-        .nav-links li a:hover, .nav-links li a.active { background: #e30613; }
-        .nav-links li a.shop-link { border: 1px solid #e30613; padding: 11px 15px; }
+        .nav-links > li > a:hover,
+        .nav-links > li > a.active,
+        .nav-links > li.open > a {
+            background: #e30613;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            min-width: 230px;
+            background: #181818;
+            border: 1px solid #4a0707;
+            border-top: 2px solid #e30613;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
+            list-style: none;
+            z-index: 900;
+        }
+        @media (hover: hover) {
+            .nav-links > li.has-dropdown:hover .dropdown-menu {
+                display: block;
+            }
+        }
+        .nav-links > li.has-dropdown.open .dropdown-menu {
+            display: block;
+        }
+        .dropdown-menu li a {
+            display: block;
+            padding: 10px 16px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: 0.4px;
+            color: #eeeeee;
+            border-bottom: 1px solid #262626;
+        }
+        .dropdown-menu li:last-child a {
+            border-bottom: none;
+        }
+        .dropdown-menu li a:hover {
+            background: #e30613;
+            color: #ffffff;
+        }
 
         .main-wrapper {
             background: rgba(12, 2, 2, 0.92); padding: 0 0 36px 0;
@@ -294,6 +339,7 @@
         @media (max-width: 600px) {
             .article-card { grid-template-columns: 1fr; }
             .article-thumb { height: 220px; }
+            .dropdown-menu { position: static; width: 100%; box-shadow: none; }
         }
     </style>
 </head>
@@ -306,7 +352,7 @@
     <div class="top-utility-bar">
         <div class="container utility-content">
             <a href="mailto:radiopuklina@gmail.com"><i class="fas fa-envelope"></i> radiopuklina@gmail.com</a>
-            <a href="#"><i class="fas fa-pen"></i> Napište nám</a>
+            <a href="napiste-nam.html"><i class="fas fa-pen"></i> Napište nám</a>
             <a href="#" id="search-trigger"><i class="fas fa-search"></i> Vyhledávání</a>
         </div>
     </div>
@@ -364,13 +410,36 @@
         <div class="container nav-flex">
             <ul class="nav-links">
                 <li><a href="index.html" class="active">HOME</a></li>
-                <li><a href="program.html">PROGRAM <i class="fas fa-caret-down"></i></a></li>
-                <li><a href="#">NOVINKY / SOUTĚŽE / AKCE <i class="fas fa-caret-down"></i></a></li>
-                <li><a href="#">VIDEO</a></li>
-                <li><a href="#">PLAYLIST</a></li>
-                <li><a href="#" class="shop-link">HIT SHOP</a></li>
-                <li><a href="#">O RÁDIU <i class="fas fa-caret-down"></i></a></li>
-                <li><a href="#">INZERCE <i class="fas fa-caret-down"></i></a></li>
+                <li class="has-dropdown">
+                    <a href="program.html">PROGRAM <i class="fas fa-caret-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="program.html?porad=hitparada#porad-hitparada">HitParáda</a></li>
+                        <li><a href="program.html?porad=hitrano#porad-hitrano">HitRáno</a></li>
+                        <li><a href="program.html?porad=odpoledni-show#porad-odpoledni-show">Odpolední Show</a></li>
+                        <li><a href="program.html?porad=trance-puklina#porad-trance-puklina">Trance Puklína</a></li>
+                        <li><a href="program.html?porad=jukeboxy#porad-jukeboxy">Jukeboxy</a></li>
+                        <li><a href="program.html?porad=nocni-jukeboxy#porad-nocni-jukeboxy">Noční Jukeboxy</a></li>
+                        <li><a href="program.html?porad=best-of-puklinium#porad-best-of-puklinium">Best Of Puklínium</a></li>
+                        <li><a href="program.html?porad=hitpuklina-dopoledne#porad-hitpuklina-dopoledne">HitPuklína dopoledne</a></li>
+                    </ul>
+                </li>
+                <li><a href="#novinky-souteze">NOVINKY / SOUTĚŽE</a></li>
+                <li class="has-dropdown">
+                    <a href="tym.html">O RÁDIU <i class="fas fa-caret-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="tym.html">Tým</a></li>
+                        <li><a href="kontakt.html">Kontakt</a></li>
+                        <li><a href="ke-stazeni.html">Ke stažení</a></li>
+                        <li><a href="napiste-nam.html">Napište nám</a></li>
+                    </ul>
+                </li>
+                <li class="has-dropdown">
+                    <a href="obchodni-podminky.html">INZERCE <i class="fas fa-caret-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="obchodni-podminky.html">Obchodní podmínky</a></li>
+                        <li><a href="reklama.html">Reklama v rádiu</a></li>
+                    </ul>
+                </li>
             </ul>
         </div>
     </nav>
@@ -392,20 +461,20 @@
                     <div class="section-header-red"><h2>NEJPUKLÍNOVATĚJŠÍ PÍSNIČKY</h2></div>
                     <div class="chart-meta">
                         <span>Každou středu od 21h do 22h a neděli od 19h do 20h.</span>
-                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSeF-mvNE67VgFUpQciBTuBWTchMwAl6XMApYtSljw9NRIcHjg/viewform?usp=header" target="_blank" rel="noopener" class="btn-grey-sm"><i class="fas fa-thumbs-up"></i> HLASUJ</a>
+                        <a href="https://forms.gle/CEpighf9zVvCtd8f6" target="_blank" rel="noopener" class="btn-grey-sm"><i class="fas fa-thumbs-up"></i> HLASUJ</a>
                     </div>
                     <div class="vote-banner-box">
                         <div class="vote-banner-text">
                             <strong>Vyber ty NEJpuklínovatější pecky!</strong><br>
                             Hlasování probíhá online v našem hlasovacím formuláři.
                         </div>
-                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSeF-mvNE67VgFUpQciBTuBWTchMwAl6XMApYtSljw9NRIcHjg/viewform?usp=header" target="_blank" rel="noopener" class="btn-red">
+                        <a href="https://forms.gle/CEpighf9zVvCtd8f6" target="_blank" rel="noopener" class="btn-red">
                             <i class="fas fa-vote-yea"></i> HLASOVAT V FORMULÁŘI
                         </a>
                     </div>
                 </section>
 
-                <section class="articles-section">
+                <section class="articles-section" id="novinky-souteze">
                     <div class="section-title-muted">AKTUÁLNÍ ČLÁNKY</div>
                     <div id="articles-container">
                         <div class="loading-msg">Načítám články z vysílání...</div>
@@ -435,6 +504,27 @@
         const PLAYLIST_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCB4dAEzz6N1jsAaQUD6St7y3iqRnLGd1D4oezpKElVWz5ZHHps1imJvpvgwUwOwdryGr2KMksjHJM/pub?gid=0&single=true&output=csv';
         const ARTICLES_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSdDheBAbEJ-9kaNsfnIUxPXoUjfbqZQqo6Sx4rGuEhcNy1_Gd2SMYSZQ-FL7pCJE2YZ540kr7CUZB0/pub?output=csv';
         const MIKROFON_2359_PHOTO = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/obrazky/moderatori/_vysila/mikrofon.png';
+
+        function initDropdowns() {
+            const dropdowns = document.querySelectorAll('.nav-links > li.has-dropdown');
+            dropdowns.forEach(item => {
+                const trigger = item.querySelector(':scope > a');
+                trigger.addEventListener('click', (e) => {
+                    if (window.matchMedia('(hover: none)').matches || window.innerWidth <= 600) {
+                        if (!item.classList.contains('open')) {
+                            e.preventDefault();
+                            dropdowns.forEach(other => { if (other !== item) other.classList.remove('open'); });
+                            item.classList.add('open');
+                        }
+                    }
+                });
+            });
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.has-dropdown')) {
+                    dropdowns.forEach(item => item.classList.remove('open'));
+                }
+            });
+        }
 
         function parseCSV(text) {
             const firstLine = text.split(/\r?\n/)[0] || '';
@@ -767,6 +857,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            initDropdowns();
             loadCurrentProgram();
             loadCurrentSong();
             loadArticles();
