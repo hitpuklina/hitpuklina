@@ -380,7 +380,6 @@
             padding: 15px 0;
         }
 
-        /* Sekce detailů pořadů */
         .shows-catalog-section {
             margin-top: 48px;
             padding-top: 32px;
@@ -485,7 +484,6 @@
             background: #b8040f;
         }
 
-        /* Jukebox formulář sladěný s designem HitPuklíny */
         .jukebox-wrapper {
             margin-top: 22px;
         }
@@ -613,7 +611,7 @@
 <body>
 
     <div class="floating-sidebar">
-        <button id="float-play-btn" title="Spustit živé vysílání"><i class="fas fa-play-circle"></i></button>
+        <button id="float-play-btn" title="Otevřít přehrávač HitPuklíny"><i class="fas fa-play-circle"></i></button>
     </div>
 
     <div class="top-utility-bar">
@@ -667,7 +665,7 @@
                 </div>
 
                 <div class="live-stream-bar" id="main-live-btn">
-                    <i class="fas fa-play-circle"></i> Poslouchej HitPuklína živě!
+                    <i class="fas fa-play-circle"></i> Poslouchej ty nejlepší devadesátky
                 </div>
             </div>
         </div>
@@ -745,7 +743,6 @@
                 </div>
             </div>
 
-            <!-- 1. HITPARÁDA -->
             <article class="show-detail-card" id="porad-hitparada">
                 <h3>HITPARÁDA – NEJPUKLÍNOVATĚJŠÍ PÍSNIČKY</h3>
                 <div class="show-detail-body">
@@ -756,7 +753,6 @@
                 </div>
             </article>
 
-            <!-- 2. HITRÁNO -->
             <article class="show-detail-card" id="porad-hitrano">
                 <h3>HitRáno</h3>
                 <div class="show-detail-body">
@@ -786,7 +782,6 @@
                 </div>
             </article>
 
-            <!-- 3. ODPOLEDNÍ SHOW -->
             <article class="show-detail-card" id="porad-odpoledni-show">
                 <h3>Odpolední Show</h3>
                 <div class="show-detail-body">
@@ -820,7 +815,6 @@
                 </div>
             </article>
 
-            <!-- 4. TRANCE PUKLÍNA -->
             <article class="show-detail-card" id="porad-trance-puklina">
                 <h3>Trance Puklína</h3>
                 <div class="show-detail-body">
@@ -838,7 +832,6 @@
                 </div>
             </article>
 
-            <!-- 5. JUKEBOXY + FORMULÁŘ -->
             <article class="show-detail-card" id="porad-jukeboxy">
                 <h3>Jukeboxy</h3>
                 <div class="show-detail-body">
@@ -900,7 +893,6 @@
                 </div>
             </article>
 
-            <!-- 6. NOČNÍ JUKEBOXY -->
             <article class="show-detail-card" id="porad-nocni-jukeboxy">
                 <h3>Noční Jukeboxy</h3>
                 <div class="show-detail-body">
@@ -935,7 +927,6 @@
                 </div>
             </article>
 
-            <!-- 7. BEST OF PUKLÍNIUM -->
             <article class="show-detail-card" id="porad-best-of-puklinium">
                 <h3>Best Of Puklínium</h3>
                 <div class="show-detail-body">
@@ -957,7 +948,6 @@
                 </div>
             </article>
 
-            <!-- 8. HITPUKLÍNA DOPOLEDNE -->
             <article class="show-detail-card" id="porad-hitpuklina-dopoledne">
                 <h3>HitPuklína Dopoledne</h3>
                 <div class="show-detail-body">
@@ -993,9 +983,25 @@
         const PLAYLIST_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCB4dAEzz6N1jsAaQUD6St7y3iqRnLGd1D4oezpKElVWz5ZHHps1imJvpvgwUwOwdryGr2KMksjHJM/pub?gid=0&single=true&output=csv';
         const MIKROFON_2359_PHOTO = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/obrazky/moderatori/_vysila/mikrofon.png';
         const FALLBACK_PRESENTER_PHOTO = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/obrazky/moderatori/_vysila/mikrofon.png';
+        const RADIO_PLAYER_URL = 'https://hitpuklina.ismyradio.com/player';
 
         let cachedProgramRows = [];
         let selectedDayName = '';
+
+        function openRadioPopup() {
+            const width = 460;
+            const height = 640;
+            const left = Math.max(0, Math.round((window.screen.width - width) / 2));
+            const top = Math.max(0, Math.round((window.screen.height - height) / 2));
+            const features = `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=no,toolbar=no,menubar=no,location=no`;
+
+            const popup = window.open(RADIO_PLAYER_URL, 'HitPuklinaPlayerPopup', features);
+            if (popup) {
+                popup.focus();
+            } else {
+                window.open(RADIO_PLAYER_URL, '_blank', 'noopener,noreferrer');
+            }
+        }
 
         function initDropdowns() {
             const dropdowns = document.querySelectorAll('.nav-links > li.has-dropdown');
@@ -1657,10 +1663,14 @@
                 loadCurrentSong();
             }, 60000);
 
-            [document.getElementById('main-live-btn'), document.getElementById('float-play-btn')].forEach(btn => {
-                btn.addEventListener('click', () => {
-                    alert('Spouštím živé vysílání rádia HitPuklína!');
-                });
+            ['main-live-btn', 'float-play-btn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        openRadioPopup();
+                    });
+                }
             });
         });
     </script>
