@@ -541,7 +541,7 @@
         const MIKROFON_2359_PHOTO = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/obrazky/moderatori/_vysila/mikrofon.png';
         const RADIO_PLAYER_URL = 'https://hitpuklina.ismyradio.com/player';
 
-        const EMAILJS_PUBLIC_KEY = 'XssfqZGqfl4oqYinL';
+        const EMAILJS_PUBLIC_KEY = 'TAzLEp0DRn6Azgkty';
         const EMAILJS_SERVICE_ID = 'service_5kjkm1e';
         const EMAILJS_TEMPLATE_ID = 'template_ajxo5rv';
 
@@ -881,7 +881,7 @@
             if (!form) return;
 
             if (typeof emailjs !== 'undefined' && EMAILJS_PUBLIC_KEY) {
-                emailjs.init(EMAILJS_PUBLIC_KEY);
+                emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
             }
 
             form.addEventListener('submit', (e) => {
@@ -898,7 +898,12 @@
                     submitBtn.disabled = true;
                     submitBtn.textContent = 'Odesílám...';
 
-                    emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, form)
+                    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                        name: name,
+                        email: email || 'neuveden',
+                        topic: topic,
+                        message: message
+                    })
                         .then(() => {
                             statusMsg.textContent = 'Zpráva byla úspěšně odeslána do Rádia HitPuklína!';
                             statusMsg.classList.add('status-success');
