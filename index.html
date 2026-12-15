@@ -35,21 +35,18 @@
         }
         .floating-sidebar button:hover { color: #e30613; }
 
-        /* HORNÍ LIŠTA */
         .top-utility-bar { padding: 8px 0; font-size: 15px; letter-spacing: 0.3px; }
         .utility-content { display: flex; justify-content: flex-end; gap: 20px; flex-wrap: wrap; }
         .utility-content a { color: #e30613; font-weight: 600; }
         .utility-content a i { color: #ffffff; margin-right: 5px; }
         .utility-content a:hover { color: #ffffff; }
 
-        /* HLAVIČKA */
         .main-header { padding-top: 5px; }
         .header-grid {
             display: grid; grid-template-columns: 230px 210px 1fr;
             align-items: end; gap: 15px;
         }
 
-        /* LOGO Z GITHUBU */
         .logo-box {
             display: flex;
             align-items: center;
@@ -80,7 +77,6 @@
             object-fit: contain;
         }
 
-        /* KRATŠÍ BOXY VPRAVO NAHOŘE */
         .on-air-section {
             display: flex;
             flex-direction: column;
@@ -105,7 +101,6 @@
             width: 100%; border: 0; border-top: 1px dashed rgba(255,255,255,0.5); margin: 3px 0;
         }
 
-        /* SPECIÁLNÍ STAV PRO 23:59 */
         .air-box.is-2359 .air-time {
             transform: translateY(-8px);
             padding-top: 8px;
@@ -157,7 +152,6 @@
         }
         .live-stream-bar:hover { background: #f0f0f0; }
 
-        /* HLAVNÍ NAVIGACE */
         .main-nav {
             background: #111111; border-top: 2px solid #e30613; border-bottom: 1px solid #2a2a2a;
         }
@@ -196,7 +190,6 @@
         }
         .btn-red:hover { background: #b8040f; }
 
-        /* KOMPAKTNĚJŠÍ ROZVRŽENÍ PÁSU */
         .content-columns {
             display: grid; grid-template-columns: 1fr 220px; gap: 28px; padding: 30px 28px 0 28px;
             align-items: start;
@@ -258,7 +251,6 @@
         .article-body p { font-size: 16px; color: #b5b5b5; line-height: 1.5; }
         .loading-msg { color: #888; font-size: 16px; padding: 12px 0; }
 
-        /* KOMPAKTNÍ BOČNÍ PÁS VPRavo */
         .side-info-card {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid #380707;
@@ -281,7 +273,6 @@
             line-height: 1.45;
         }
 
-        /* JEDNODUCHÁ SPODNÍ PATIČKA */
         .main-footer { margin-top: 24px; padding-bottom: 36px; }
         .footer-simple {
             background: rgba(12, 2, 2, 0.92);
@@ -312,7 +303,6 @@
         <button id="float-play-btn" title="Spustit živé vysílání"><i class="fas fa-play-circle"></i></button>
     </div>
 
-    <!-- HORNÍ LIŠTA -->
     <div class="top-utility-bar">
         <div class="container utility-content">
             <a href="mailto:radiopuklina@gmail.com"><i class="fas fa-envelope"></i> radiopuklina@gmail.com</a>
@@ -323,21 +313,17 @@
 
     <header class="main-header">
         <div class="container header-grid">
-            <!-- LOGO Z GITHUBU -->
             <div class="logo-box">
-                <a href="#">
+                <a href="index.html">
                     <img src="https://github.com/hitpuklina/hitpuklina/blob/main/data/obrazky/logo/HITPUKLINA.png?raw=true" alt="HitPuklína - Ty největší pecky z devadesátek!">
                 </a>
             </div>
             
-            <!-- DYNAMICKÁ FOTKA MODERÁTORA Z CSV -->
             <div class="presenter-cutout">
                 <img id="onair-photo" src="" alt="Moderátor" style="display: none;">
             </div>
 
-            <!-- KRATŠÍ PRAVÉ BOXY -->
             <div class="on-air-section">
-                <!-- 1. BOX: PRÁVĚ VYSÍLÁ (MODERÁTOR ČERVENĚ) + NÁSLEDUJÍCÍ POŘAD -->
                 <div class="air-box" id="presenter-air-box">
                     <div class="air-time" id="presenter-time-box">
                         <span id="onair-from">--:--</span>
@@ -351,7 +337,6 @@
                     </div>
                 </div>
 
-                <!-- 2. BOX: PRÁVĚ HRAJE (INTERPRET ČERVENĚ) + NÁSLEDUJÍCÍ SKLADBA (INTERPRET ČERVENĚ, NÁZEV BÍLE) -->
                 <div class="air-box">
                     <div class="air-time">
                         <span id="song-from">--:--</span>
@@ -378,8 +363,8 @@
     <nav class="main-nav">
         <div class="container nav-flex">
             <ul class="nav-links">
-                <li><a href="#" class="active">HOME</a></li>
-                <li><a href="#">PROGRAM <i class="fas fa-caret-down"></i></a></li>
+                <li><a href="index.html" class="active">HOME</a></li>
+                <li><a href="program.html">PROGRAM <i class="fas fa-caret-down"></i></a></li>
                 <li><a href="#">NOVINKY / SOUTĚŽE / AKCE <i class="fas fa-caret-down"></i></a></li>
                 <li><a href="#">VIDEO</a></li>
                 <li><a href="#">PLAYLIST</a></li>
@@ -396,7 +381,7 @@
                 <div class="hero-text">
                     <h1>TVOJE PŘÁNÍ,<br>NAŠE VÝZVA!</h1>
                     <p>DOKÁŽE RANNÍ TROJKA SPLNIT TO,<br>O CO SI ŘEKNETE?</p>
-                    <a href="#" class="btn-red">VÍCE INFORMACÍ</a>
+                    <a href="program.html" class="btn-red">VÍCE INFORMACÍ</a>
                 </div>
             </div>
         </section>
@@ -420,7 +405,6 @@
                     </div>
                 </section>
 
-                <!-- DYNAMICKÉ ČLÁNKY Z GOOGLE SHEETS CSV -->
                 <section class="articles-section">
                     <div class="section-title-muted">AKTUÁLNÍ ČLÁNKY</div>
                     <div id="articles-container">
@@ -447,13 +431,14 @@
     </footer>
 
     <script>
-        const PROGRAM_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTrf7qr_vr2OVFTYSsqCZCow8n9oAHv-ZgvHfnq-MBPO1AyqkmYXJxT0U9YMfJL_ezuS818QjmzJuJf/pub?output=csv';
+        const PROGRAM_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTrf7qr_vr2OVFTYSsqCZCow8n9oAHv-ZgvHfnq-MBPO1AyqkmYXJxT0U9YMfJL_ezuS818QjmzJuJf/pub?gid=0&single=true&output=csv';
         const PLAYLIST_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCB4dAEzz6N1jsAaQUD6St7y3iqRnLGd1D4oezpKElVWz5ZHHps1imJvpvgwUwOwdryGr2KMksjHJM/pub?gid=0&single=true&output=csv';
         const ARTICLES_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSdDheBAbEJ-9kaNsfnIUxPXoUjfbqZQqo6Sx4rGuEhcNy1_Gd2SMYSZQ-FL7pCJE2YZ540kr7CUZB0/pub?output=csv';
-
         const MIKROFON_2359_PHOTO = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/obrazky/moderatori/_vysila/mikrofon.png';
 
         function parseCSV(text) {
+            const firstLine = text.split(/\r?\n/)[0] || '';
+            const delimiter = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
             const rows = [];
             let row = [];
             let current = '';
@@ -470,7 +455,7 @@
                     } else {
                         inQuotes = !inQuotes;
                     }
-                } else if (char === ',' && !inQuotes) {
+                } else if (char === delimiter && !inQuotes) {
                     row.push(current.trim());
                     current = '';
                 } else if ((char === '\r' || char === '\n') && !inQuotes) {
@@ -510,12 +495,22 @@
 
         function isSameCzechDate(csvDateStr, dateObj) {
             if (!csvDateStr) return false;
-            const parts = csvDateStr.replace(/\s+/g, '').split('.');
-            if (parts.length < 3) return false;
-            const d = parseInt(parts[0], 10);
-            const m = parseInt(parts[1], 10);
-            const y = parseInt(parts[2], 10);
-            return d === dateObj.getDate() && m === (dateObj.getMonth() + 1) && y === dateObj.getFullYear();
+            const clean = csvDateStr.replace(/\s+/g, '');
+            if (clean.includes('.')) {
+                const parts = clean.split('.');
+                if (parts.length < 3) return false;
+                return parseInt(parts[0], 10) === dateObj.getDate() &&
+                       parseInt(parts[1], 10) === (dateObj.getMonth() + 1) &&
+                       parseInt(parts[2], 10) === dateObj.getFullYear();
+            }
+            if (clean.includes('-')) {
+                const parts = clean.split('-');
+                if (parts.length < 3) return false;
+                return parseInt(parts[2], 10) === dateObj.getDate() &&
+                       parseInt(parts[1], 10) === (dateObj.getMonth() + 1) &&
+                       parseInt(parts[0], 10) === dateObj.getFullYear();
+            }
+            return false;
         }
 
         function isTimeInSlot(startStr, endStr, currentMinutes) {
@@ -532,7 +527,6 @@
             return currentMinutes >= startMin && currentMinutes < endMin;
         }
 
-        // 1. NAČTENÍ AKTUÁLNÍHO MODERÁTORA, POŘADU A NÁSLEDUJÍCÍHO POŘADU Z CSV
         async function loadCurrentProgram() {
             const now = new Date();
             const isExact2359 = now.getHours() === 23 && now.getMinutes() === 59;
@@ -574,7 +568,8 @@
             nextShowRowEl.style.display = 'block';
 
             try {
-                const response = await fetch(`${PROGRAM_CSV_URL}&t=${Date.now()}`, { cache: 'no-store' });
+                const sep = PROGRAM_CSV_URL.includes('?') ? '&' : '?';
+                const response = await fetch(`${PROGRAM_CSV_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
                 const csvText = await response.text();
                 const rows = parseCSV(csvText);
                 if (rows.length < 2) return;
@@ -642,111 +637,103 @@
             }
         }
 
-        // 2. NAČTENÍ PRÁVĚ HRANÉ A NÁSLEDUJÍCÍ SKLADBY Z PLAYLIST CSV (KAŽDÝCH 60s)
- async function loadCurrentSong() {
-    const songFromEl = document.getElementById('song-from');
-    const songToEl = document.getElementById('song-to');
-    const songArtistEl = document.getElementById('song-artist');
-    const songTitleEl = document.getElementById('song-title');
-    const nextSongArtistEl = document.getElementById('next-song-artist');
-    const nextSongTitleEl = document.getElementById('next-song-title');
+        async function loadCurrentSong() {
+            const songFromEl = document.getElementById('song-from');
+            const songToEl = document.getElementById('song-to');
+            const songArtistEl = document.getElementById('song-artist');
+            const songTitleEl = document.getElementById('song-title');
+            const nextSongArtistEl = document.getElementById('next-song-artist');
+            const nextSongTitleEl = document.getElementById('next-song-title');
 
-    try {
-        const cacheBust = `t=${Date.now()}&r=${Math.random().toString(36).slice(2, 8)}`;
-        const sep = PLAYLIST_CSV_URL.includes('?') ? '&' : '?';
-        const response = await fetch(`${PLAYLIST_CSV_URL}${sep}${cacheBust}`, { cache: 'no-store' });
-        const csvText = await response.text();
-        const rows = parseCSV(csvText);
+            try {
+                const sep = PLAYLIST_CSV_URL.includes('?') ? '&' : '?';
+                const response = await fetch(`${PLAYLIST_CSV_URL}${sep}t=${Date.now()}&r=${Math.random().toString(36).slice(2, 8)}`, { cache: 'no-store' });
+                const csvText = await response.text();
+                const rows = parseCSV(csvText);
+                if (rows.length < 2) return;
 
-        if (rows.length < 2) {
-            songArtistEl.textContent = 'HITPUKLÍNA';
-            songTitleEl.textContent = 'PLAYLIST JE PRÁZDNÝ';
-            return;
-        }
+                const now = new Date();
+                const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
-        const now = new Date();
-        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+                const dataRows = rows.slice(1).filter(cols => cols[2] || cols[3]);
+                const todayRows = dataRows.filter(cols => isSameCzechDate(cols[4], now));
+                const sourceRows = todayRows.length > 0 ? todayRows : dataRows;
 
-        const dataRows = rows.slice(1).filter(cols => cols[2] || cols[3]);
-        const todayRows = dataRows.filter(cols => isSameCzechDate(cols[4], now));
-        const sourceRows = todayRows.length > 0 ? todayRows : dataRows;
+                const items = sourceRows
+                    .map(cols => {
+                        const startMin = timeToMinutes(cols[0]);
+                        let endMin = timeToMinutes(cols[1]);
+                        if (endMin === 0 && startMin > 0) endMin = 24 * 60;
+                        return { cols, startMin, endMin };
+                    })
+                    .sort((a, b) => a.startMin - b.startMin);
 
-        const items = sourceRows
-            .map(cols => {
-                const startMin = timeToMinutes(cols[0]);
-                let endMin = timeToMinutes(cols[1]);
-                if (endMin === 0 && startMin > 0) endMin = 24 * 60;
-                return { cols, startMin, endMin };
-            })
-            .sort((a, b) => a.startMin - b.startMin);
+                if (items.length === 0) return;
 
-        if (items.length === 0) return;
+                let currentIdx = -1;
+                let finishingIdx = -1;
 
-        let currentIdx = -1;
-        let finishingIdx = -1;
+                for (let i = 0; i < items.length; i++) {
+                    const item = items[i];
+                    if (currentMinutes === item.endMin) {
+                        finishingIdx = i;
+                    }
+                    if (currentMinutes >= item.startMin && currentMinutes < item.endMin) {
+                        currentIdx = i;
+                    }
+                }
 
-        for (let i = 0; i < items.length; i++) {
-            const item = items[i];
-            if (currentMinutes === item.endMin) {
-                finishingIdx = i;
+                if (finishingIdx !== -1) {
+                    const finishedItem = items[finishingIdx];
+                    const nextItem = items[finishingIdx + 1];
+
+                    songFromEl.textContent = '';
+                    songToEl.textContent = '';
+                    songArtistEl.textContent = 'Rádio HitPuklína';
+                    songTitleEl.textContent = 'To nejlepší od Puklínských let';
+
+                    if (nextItem) {
+                        nextSongArtistEl.textContent = nextItem.cols[2] || '';
+                        nextSongTitleEl.textContent = nextItem.cols[3] || '';
+                    } else {
+                        nextSongArtistEl.textContent = finishedItem.cols[5] || '';
+                        nextSongTitleEl.textContent = finishedItem.cols[6] || '';
+                    }
+                    return;
+                }
+
+                if (currentIdx === -1) {
+                    currentIdx = items.findIndex(item => item.startMin > currentMinutes);
+                }
+                if (currentIdx === -1) {
+                    currentIdx = items.length - 1;
+                }
+
+                const activeItem = items[currentIdx];
+                const nextItem = items[currentIdx + 1];
+
+                songFromEl.textContent = formatTimeNoLeadingZero(activeItem.cols[0]);
+                songToEl.textContent = formatTimeNoLeadingZero(activeItem.cols[1]);
+                songArtistEl.textContent = activeItem.cols[2] || 'HITPUKLÍNA';
+                songTitleEl.textContent = activeItem.cols[3] || 'HRAJEME PRO VÁS';
+
+                if (nextItem) {
+                    nextSongArtistEl.textContent = nextItem.cols[2] || '';
+                    nextSongTitleEl.textContent = nextItem.cols[3] || '';
+                } else {
+                    nextSongArtistEl.textContent = activeItem.cols[5] || '';
+                    nextSongTitleEl.textContent = activeItem.cols[6] || '';
+                }
+            } catch (error) {
+                console.error('Chyba při načítání playlistu:', error);
             }
-            if (currentMinutes >= item.startMin && currentMinutes < item.endMin) {
-                currentIdx = i;
-            }
         }
 
-        // Přesná minuta konce skladby -> přechodový jingle bez časů
-        if (finishingIdx !== -1) {
-            const finishedItem = items[finishingIdx];
-            const nextItem = items[finishingIdx + 1];
-
-            songFromEl.textContent = '';
-            songToEl.textContent = '';
-            songArtistEl.textContent = 'Rádio HitPuklína';
-            songTitleEl.textContent = 'To nejlepší od Puklínských let';
-
-            if (nextItem) {
-                nextSongArtistEl.textContent = nextItem.cols[2] || '';
-                nextSongTitleEl.textContent = nextItem.cols[3] || '';
-            } else {
-                nextSongArtistEl.textContent = finishedItem.cols[5] || '';
-                nextSongTitleEl.textContent = finishedItem.cols[6] || '';
-            }
-            return;
-        }
-
-        // Když nejsme uvnitř žádného intervalu, vezmeme nejbližší nadcházející skladbu (ne starou zpět)
-        if (currentIdx === -1) {
-            currentIdx = items.findIndex(item => item.startMin > currentMinutes);
-        }
-        if (currentIdx === -1) {
-            currentIdx = items.length - 1;
-        }
-
-        const activeItem = items[currentIdx];
-        const nextItem = items[currentIdx + 1];
-
-        songFromEl.textContent = formatTimeNoLeadingZero(activeItem.cols[0]);
-        songToEl.textContent = formatTimeNoLeadingZero(activeItem.cols[1]);
-        songArtistEl.textContent = activeItem.cols[2] || 'HITPUKLÍNA';
-        songTitleEl.textContent = activeItem.cols[3] || 'HRAJEME PRO VÁS';
-
-        if (nextItem) {
-            nextSongArtistEl.textContent = nextItem.cols[2] || '';
-            nextSongTitleEl.textContent = nextItem.cols[3] || '';
-        } else {
-            nextSongArtistEl.textContent = activeItem.cols[5] || '';
-            nextSongTitleEl.textContent = activeItem.cols[6] || '';
-        }
-    } catch (error) {
-        console.error('Chyba při načítání playlistu:', error);
-    }
-}
-        // 3. NAČTENÍ ČLÁNKŮ Z CSV
         async function loadArticles() {
             const container = document.getElementById('articles-container');
             try {
-                const response = await fetch(`${ARTICLES_CSV_URL}&t=${Date.now()}`, { cache: 'no-store' });
+                const sep = ARTICLES_CSV_URL.includes('?') ? '&' : '?';
+                const response = await fetch(`${ARTICLES_CSV_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
                 const csvText = await response.text();
                 const rows = parseCSV(csvText);
 
@@ -787,7 +774,7 @@
             setInterval(() => {
                 loadCurrentProgram();
                 loadCurrentSong();
-            }, 20000);
+            }, 60000);
 
             [document.getElementById('main-live-btn'), document.getElementById('float-play-btn')].forEach(btn => {
                 btn.addEventListener('click', () => {
