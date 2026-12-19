@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odjezdová tabule / Departure</title>
+    <style>
+        /* Reset a základní nastavení písma */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #004b93;
+            color: #ffffff;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Hlavní kontejner tabule */
+        .board-container {
+            display: flex;
+            flex-direction: column;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(180deg, #00509e 0%, #004282 100%);
+        }
+
+        /* Horní lišta s názvem a hodinami */
+        .board-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5vh 2.5vw 1vh 2.5vw;
+            background-color: #004a91;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1.2vw;
+        }
+
+        /* Ikona vlaku v zaobleném rámečku */
+        .train-icon-box {
+            width: clamp(38px, 4.5vw, 68px);
+            height: clamp(38px, 4.5vw, 68px);
+            border: 3px solid #ffffff;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: transparent;
+        }
+
+        .train-icon-box svg {
+            width: 78%;
+            height: 78%;
+            fill: #ffffff;
+        }
+
+        .board-title {
+            font-size: clamp(24px, 3.8vw, 56px);
+            line-height: 1;
+            letter-spacing: 0.5px;
+        }
+
+        .board-title .title-cs {
+            font-weight: 700;
+        }
+
+        .board-title .title-en {
+            font-weight: 300;
+            font-style: italic;
+            opacity: 0.95;
+        }
+
+        /* Digitální hodiny vpravo */
+        .live-clock {
+            font-size: clamp(26px, 4vw, 60px);
+            font-weight: 400;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 1px;
+        }
+
+        /* Záhlaví sloupců tabulky */
+        .table-header {
+            display: grid;
+            grid-template-columns: 9% 8.5% 15.5% 6.5% 30% 20.5% 10%;
+            padding: 0.8vh 2.5vw;
+            background-color: #004385;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+            flex-shrink: 0;
+            align-items: end;
+        }
+
+        .th-cell {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+            padding-right: 0.5vw;
+        }
+
+        .th-cell.align-right {
+            text-align: right;
+            padding-right: 0;
+        }
+
+        .th-cs {
+            font-size: clamp(11px, 1.15vw, 18px);
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .th-en {
+            font-size: clamp(9px, 0.85vw, 13px);
+            font-weight: 400;
+            color: #dbe9f8;
+            margin-top: 2px;
+        }
+
+        /* Pruh mimořádné události */
+        .alert-banner {
+            display: none;
+            align-items: center;
+            background: linear-gradient(90deg, #b91c1c 0%, #dc2626 100%);
+            color: #ffffff;
+            padding: 1vh 2.5vw;
+            border-top: 2px solid #fca5a5;
+            border-bottom: 2px solid #fca5a5;
+            font-size: clamp(14px, 1.6vw, 26px);
+            font-weight: 700;
+            flex-shrink: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            z-index: 5;
+        }
+
+        .alert-banner.active {
+            display: flex;
+        }
+
+        .alert-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1vw;
+            font-size: 1.2em;
+            color: #fde047;
+            flex-shrink: 0;
+            animation: pulse-warn 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse-warn {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.08); }
+        }
+
+        .alert-marquee-wrapper {
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .alert-text {
+            display: inline-block;
+            letter-spacing: 0.5px;
+        }
+
+        .alert-text.scrolling {
+            padding-left: 100%;
+            animation: marquee 18s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* Seznam odjezdů (tělo tabulky) */
+        .table-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .departure-row {
+            display: grid;
+            grid-template-columns: 9% 8.5% 15.5% 6.5% 30% 20.5% 10%;
+            align-items: center;
+            padding: 0 2.5vw;
+            flex: 1;
+            min-height: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        /* Střídání odstínů modré jako na reálné tabuli */
+        .departure-row:nth-child(odd) {
+            background-color: #0061b8;
+        }
+
+        .departure-row:nth-child(even) {
+            background-color: #00519d;
+        }
+
+        .td-cell {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 0.8vw;
+        }
+
+        /* Styly jednotlivých sloupců */
+        .col-time {
+            font-size: clamp(16px, 2.3vw, 38px);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.5px;
+        }
+
+        .col-delay {
+            font-size: clamp(14px, 1.8vw, 28px);
+            font-weight: 700;
+            color: #fde047; /* Žluté zvýraznění zpoždění */
+        }
+
+        .col-train {
+            font-size: clamp(13px, 1.45vw, 24px);
+            font-weight: 500;
+            color: #eef5fc;
+        }
+
+        .col-line {
+            font-size: clamp(13px, 1.45vw, 24px);
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .col-dest {
+            font-size: clamp(18px, 2.6vw, 42px);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .col-via {
+            font-size: clamp(13px, 1.4vw, 22px);
+            font-weight: 400;
+            color: #e6f0fa;
+        }
+
+        .col-platform {
+            font-size: clamp(18px, 2.6vw, 42px);
+            font-weight: 700;
+            text-align: right;
+            padding-right: 0;
+        }
+
+        /* Nenápadné tlačítko Administrace v pravém dolním rohu */
+        .admin-trigger-btn {
+            position: fixed;
+            bottom: 14px;
+            right: 16px;
+            background-color: rgba(0, 38, 77, 0.45);
+            color: rgba(255, 255, 255, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: all 0.25s ease;
+            z-index: 50;
+        }
+
+        .admin-trigger-btn:hover {
+            background-color: rgba(0, 85, 165, 0.95);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Modální hláška při zablokování pop-up okna */
+        .popup-blocked-toast {
+            display: none;
+            position: fixed;
+            bottom: 64px;
+            right: 16px;
+            background-color: #dc2626;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            z-index: 60;
+            max-width: 320px;
+            line-height: 1.4;
+        }
+
+        .popup-blocked-toast.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="board-container">
+        <!-- Horní lišta -->
+        <header class="board-header">
+            <div class="header-left">
+                <div class="train-icon-box" aria-hidden="true">
+                    <!-- Inline SVG ikona vlaku ve stylu SŽ -->
+                    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18 10h28c6.6 0 12 5.4 12 12v22c0 4.4-3.6 8-8 8h-3l6 6h-6l-6-6H23l-6 6h-6l6-6h-3c-4.4 0-8-3.6-8-8V22c0-6.6 5.4-12 12-12zm-4 14v12h36V24H14zm8 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm20 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-17-28h14a2 2 0 0 0 0-4H25a2 2 0 0 0 0 4z"/>
+                    </svg>
+                </div>
+                <div class="board-title">
+                    <span class="title-cs">Odjezd</span>
+                    <span class="title-en"> / Departure</span>
+                </div>
+            </div>
+            <div class="live-clock" id="liveClock">00:00</div>
+        </header>
+
+        <!-- Záhlaví tabulky -->
+        <div class="table-header">
+            <div class="th-cell">
+                <span class="th-cs">Pravidelný</span>
+                <span class="th-en">Time</span>
+            </div>
+            <div class="th-cell">
+                <span class="th-cs">Zpoždění</span>
+                <span class="th-en">Delay</span>
+            </div>
+            <div class="th-cell">
+                <span class="th-cs">Vlak</span>
+                <span class="th-en">Train</span>
+            </div>
+            <div class="th-cell">
+                <span class="th-cs">Linka</span>
+                <span class="th-en">Line</span>
+            </div>
+            <div class="th-cell">
+                <span class="th-cs">Cíl</span>
+                <span class="th-en">Destination</span>
+            </div>
+            <div class="th-cell">
+                <span class="th-cs">přes</span>
+                <span class="th-en">via</span>
+            </div>
+            <div class="th-cell align-right">
+                <span class="th-cs">Nástupiště</span>
+                <span class="th-en">Platform</span>
+            </div>
+        </div>
+
+        <!-- Pruh mimořádné události (skrytý, dokud se neaktivuje v administraci) -->
+        <div class="alert-banner" id="alertBanner" role="alert">
+            <span class="alert-icon">⚠️</span>
+            <div class="alert-marquee-wrapper">
+                <span class="alert-text" id="alertText"></span>
+            </div>
+        </div>
+
+        <!-- Řádky odjezdové tabule -->
+        <main class="table-body" id="tableBody">
+            <!-- Vygenerováno dynamicky přes JavaScript (prázdné modré řádky bez předvyplněných vlaků) -->
+        </main>
+    </div>
+
+    <!-- Nenápadné tlačítko Administrace -->
+    <button class="admin-trigger-btn" id="openAdminBtn" title="Otevřít administraci v novém okně">
+        Administrace
+    </button>
+
+    <!-- Hláška při zablokování vyskakovacího okna -->
+    <div class="popup-blocked-toast" id="popupBlockedToast">
+        Prohlížeč zablokoval vyskakovací okno. Povolte prosím vyskakovací okna (pop-ups) pro tuto stránku a zkuste to znovu.
+    </div>
+
+    <script>
+        // Klíče pro localStorage a BroadcastChannel
+        const STORAGE_KEY_TRAINS = 'sz_board_trains_v1';
+        const STORAGE_KEY_ALERT = 'sz_board_alert_v1';
+        const CHANNEL_NAME = 'sz_departure_board_channel';
+        const MIN_ROWS = 8; // Minimální počet pruhovaných řádků na obrazovce jako na reálné tabuli
+
+        // Vytvoření BroadcastChannel pro okamžitou synchronizaci mezi okny
+        const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+        /**
+         * Aktualizuje živý digitální čas v horní liště (HH:MM) každou sekundu.
+         */
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('liveClock').textContent = `${hours}:${minutes}`;
+        }
+
+        /**
+         * Načte seznam vlaků z localStorage (výchozí je prázdné pole - žádné předvyplněné vlaky).
+         */
+        function loadTrains() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_TRAINS);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error('Chyba při načítání vlaků:', e);
+                return [];
+            }
+        }
+
+        /**
+         * Načte stav mimořádné události z localStorage.
+         */
+        function loadAlert() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_ALERT);
+                return raw ? JSON.parse(raw) : { active: false, text: '', marquee: false };
+            } catch (e) {
+                console.error('Chyba při načítání mimořádné události:', e);
+                return { active: false, text: '', marquee: false };
+            }
+        }
+
+        /**
+         * Bezpečné escapování HTML znaků proti XSS.
+         */
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        /**
+         * Vykreslí hlavní odjezdovou tabuli včetně prázdných modrých řádků a mimořádné události.
+         */
+        function renderBoard() {
+            // 1. Mimořádná událost
+            const alertState = loadAlert();
+            const alertBanner = document.getElementById('alertBanner');
+            const alertText = document.getElementById('alertText');
+
+            if (alertState.active && alertState.text.trim() !== '') {
+                alertText.textContent = alertState.text.trim();
+                if (alertState.marquee) {
+                    alertText.classList.add('scrolling');
+                } else {
+                    alertText.classList.remove('scrolling');
+                }
+                alertBanner.classList.add('active');
+            } else {
+                alertBanner.classList.remove('active');
+            }
+
+            // 2. Vlaky a prázdné pruhované řádky
+            const trains = loadTrains();
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+
+            const totalRows = Math.max(MIN_ROWS, trains.length);
+
+            for (let i = 0; i < totalRows; i++) {
+                const row = document.createElement('div');
+                row.className = 'departure-row';
+
+                if (i < trains.length) {
+                    const t = trains[i];
+                    row.innerHTML = `
+                        <div class="td-cell col-time">${escapeHtml(t.time)}</div>
+                        <div class="td-cell col-delay">${escapeHtml(t.delay)}</div>
+                        <div class="td-cell col-train">${escapeHtml(t.train)}</div>
+                        <div class="td-cell col-line">${escapeHtml(t.line)}</div>
+                        <div class="td-cell col-dest">${escapeHtml(t.destination)}</div>
+                        <div class="td-cell col-via">${escapeHtml(t.via)}</div>
+                        <div class="td-cell col-platform">${escapeHtml(t.platform)}</div>
+                    `;
+                } else {
+                    // Prázdný řádek pro zachování autentického vzhledu modrého pruhování
+                    row.innerHTML = `
+                        <div class="td-cell col-time">&nbsp;</div>
+                        <div class="td-cell col-delay"></div>
+                        <div class="td-cell col-train"></div>
+                        <div class="td-cell col-line"></div>
+                        <div class="td-cell col-dest"></div>
+                        <div class="td-cell col-via"></div>
+                        <div class="td-cell col-platform"></div>
+                    `;
+                }
+
+                tableBody.appendChild(row);
+            }
+        }
+
+        /**
+         * Sestaví kompletní HTML kód administračního panelu pro nové pop-up okno.
+         */
+        function getAdminWindowHTML() {
+            return `<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrace – Odjezdová tabule SŽ</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        .container { max-width: 920px; margin: 0 auto; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #1e3a8a;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        header h1 { font-size: 20px; color: #60a5fa; }
+        .badge-sync {
+            background-color: #065f46;
+            color: #a7f3d0;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+        .card {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+        .card h2 {
+            font-size: 16px;
+            margin-bottom: 14px;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group.full { grid-column: 1 / -1; }
+        label { font-size: 12px; color: #94a3b8; font-weight: 600; }
+        input[type="text"], input[type="time"] {
+            background-color: #0f172a;
+            border: 1px solid #475569;
+            color: #f8fafc;
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus { border-color: #3b82f6; }
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: opacity 0.2s, background-color 0.2s;
+        }
+        button:hover { opacity: 0.9; }
+        .btn-primary { background-color: #2563eb; color: #fff; }
+        .btn-secondary { background-color: #475569; color: #fff; }
+        .btn-danger { background-color: #dc2626; color: #fff; }
+        .btn-warning { background-color: #d97706; color: #fff; }
+        .btn-success { background-color: #059669; color: #fff; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px 8px;
+            border-bottom: 1px solid #334155;
+        }
+        th { color: #94a3b8; font-weight: 600; }
+        .quick-input {
+            width: 75px;
+            padding: 4px 6px !important;
+            font-size: 12px !important;
+        }
+        .empty-state {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+            font-style: italic;
+        }
+        .actions-cell { display: flex; gap: 6px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Administrace odjezdové tabule SŽ</h1>
+            <span class="badge-sync">● Živá synchronizace</span>
+        </header>
+
+        <!-- Sekce Mimořádná událost -->
+        <section class="card">
+            <h2>Mimořádná událost / Zpráva pro cestující</h2>
+            <div class="form-group full">
+                <label for="alertInput">Text mimořádné události</label>
+                <input type="text" id="alertInput" placeholder="Např. Výluka v úseku Praha hl.n. – Kolín. Zpoždění vlaků 15–30 minut.">
+            </div>
+            <div class="checkbox-row">
+                <input type="checkbox" id="alertMarquee">
+                <label for="alertMarquee" style="margin:0; cursor:pointer;">Plynule běžící text (marquee)</label>
+            </div>
+            <div class="btn-row">
+                <button class="btn-warning" id="toggleAlertBtn">Zobrazit na tabuli</button>
+                <button class="btn-secondary" id="clearAlertBtn">Vymazat text</button>
+            </div>
+        </section>
+
+        <!-- Formulář pro přidání / úpravu vlaku -->
+        <section class="card">
+            <h2 id="formTitle">Přidat nový vlak</h2>
+            <form id="trainForm">
+                <input type="hidden" id="editIndex" value="-1">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="fTime">Pravidelný odjezd (Time)*</label>
+                        <input type="text" id="fTime" placeholder="11:00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fDelay">Zpoždění (Delay)</label>
+                        <input type="text" id="fDelay" placeholder="+5 min">
+                    </div>
+                    <div class="form-group">
+                        <label for="fTrain">Vlak (Train)*</label>
+                        <input type="text" id="fTrain" placeholder="LE 1257 LEO / Os 9125 ČD" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fLine">Linka (Line)</label>
+                        <input type="text" id="fLine" placeholder="S9, R18, Ex2">
+                    </div>
+                    <div class="form-group">
+                        <label for="fDest">Cíl (Destination)*</label>
+                        <input type="text" id="fDest" placeholder="KARVINÁ HL.N." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fVia">přes (via)</label>
+                        <input type="text" id="fVia" placeholder="Pardubice hl.n.">
+                    </div>
+                    <div class="form-group">
+                        <label for="fPlatform">Nástupiště (Platform)</label>
+                        <input type="text" id="fPlatform" placeholder="1B">
+                    </div>
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn-primary" id="saveTrainBtn">Přidat vlak na tabuli</button>
+                    <button type="button" class="btn-secondary" id="cancelEditBtn" style="display:none;">Zrušit úpravu</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Seznam vlaků na tabuli -->
+        <section class="card">
+            <h2>
+                <span>Aktuální vlaky na tabuli (<span id="trainCount">0</span>)</span>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn-secondary btn-sm" id="sortTimeBtn">Seřadit podle času</button>
+                    <button class="btn-danger btn-sm" id="clearAllBtn">Vymazat vše</button>
+                </div>
+            </h2>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Čas</th>
+                            <th>Zpoždění</th>
+                            <th>Vlak</th>
+                            <th>Linka</th>
+                            <th>Cíl</th>
+                            <th>Nástupiště</th>
+                            <th>Akce</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody"></tbody>
+                </table>
+                <div id="emptyState" class="empty-state">Tabule je momentálně prázdná. Přidejte první vlak pomocí formuláře výše.</div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const STORAGE_KEY_TRAINS = 'sz_board_trains_v1';
+        const STORAGE_KEY_ALERT = 'sz_board_alert_v1';
+        const CHANNEL_NAME = 'sz_departure_board_channel';
+        const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+        function notifyMainBoard() {
+            if (channel) {
+                channel.postMessage({ type: 'UPDATE' });
+            }
+            if (window.opener && !window.opener.closed && typeof window.opener.renderBoard === 'function') {
+                window.opener.renderBoard();
+            }
+        }
+
+        function loadTrains() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY_TRAINS)) || []; }
+            catch { return []; }
+        }
+
+        function saveTrains(trains) {
+            localStorage.setItem(STORAGE_KEY_TRAINS, JSON.stringify(trains));
+            notifyMainBoard();
+            renderAdminTable();
+        }
+
+        function loadAlert() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY_ALERT)) || { active: false, text: '', marquee: false }; }
+            catch { return { active: false, text: '', marquee: false }; }
+        }
+
+        function saveAlert(alertObj) {
+            localStorage.setItem(STORAGE_KEY_ALERT, JSON.stringify(alertObj));
+            notifyMainBoard();
+            renderAlertUI();
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function renderAlertUI() {
+            const a = loadAlert();
+            document.getElementById('alertInput').value = a.text || '';
+            document.getElementById('alertMarquee').checked = !!a.marquee;
+            const btn = document.getElementById('toggleAlertBtn');
+            if (a.active) {
+                btn.textContent = 'Skrýt z tabule';
+                btn.className = 'btn-danger';
+            } else {
+                btn.textContent = 'Zobrazit na tabuli';
+                btn.className = 'btn-success';
+            }
+        }
+
+        document.getElementById('toggleAlertBtn').addEventListener('click', () => {
+            const current = loadAlert();
+            const text = document.getElementById('alertInput').value.trim();
+            const marquee = document.getElementById('alertMarquee').checked;
+            if (!current.active && !text) {
+                document.getElementById('alertInput').focus();
+                return;
+            }
+            saveAlert({ active: !current.active, text, marquee });
+        });
+
+        document.getElementById('alertInput').addEventListener('input', () => {
+            const current = loadAlert();
+            if (current.active) {
+                saveAlert({ active: true, text: document.getElementById('alertInput').value, marquee: document.getElementById('alertMarquee').checked });
+            }
+        });
+
+        document.getElementById('alertMarquee').addEventListener('change', () => {
+            const current = loadAlert();
+            saveAlert({ active: current.active, text: document.getElementById('alertInput').value, marquee: document.getElementById('alertMarquee').checked });
+        });
+
+        document.getElementById('clearAlertBtn').addEventListener('click', () => {
+            document.getElementById('alertInput').value = '';
+            saveAlert({ active: false, text: '', marquee: false });
+        });
+
+        function renderAdminTable() {
+            const trains = loadTrains();
+            const tbody = document.getElementById('adminTableBody');
+            const emptyState = document.getElementById('emptyState');
+            document.getElementById('trainCount').textContent = trains.length;
+            tbody.innerHTML = '';
+
+            if (trains.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+            emptyState.style.display = 'none';
+
+            trains.forEach((t, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = \`
+                    <td><strong>\${escapeHtml(t.time)}</strong></td>
+                    <td><input type="text" class="quick-input" value="\${escapeHtml(t.delay)}" placeholder="+0 min" data-idx="\${idx}" data-field="delay"></td>
+                    <td>\${escapeHtml(t.train)}</td>
+                    <td>\${escapeHtml(t.line)}</td>
+                    <td><strong>\${escapeHtml(t.destination)}</strong></td>
+                    <td><input type="text" class="quick-input" value="\${escapeHtml(t.platform)}" placeholder="-" data-idx="\${idx}" data-field="platform"></td>
+                    <td class="actions-cell">
+                        <button class="btn-secondary btn-sm" onclick="editTrain(\${idx})">Upravit</button>
+                        <button class="btn-danger btn-sm" onclick="deleteTrain(\${idx})">Smazat</button>
+                    </td>
+                \`;
+                tbody.appendChild(tr);
+            });
+
+            // Rychlá úprava zpoždění a nástupiště přímo v tabulce
+            tbody.querySelectorAll('.quick-input').forEach(inp => {
+                inp.addEventListener('change', (e) => {
+                    const i = parseInt(e.target.dataset.idx, 10);
+                    const field = e.target.dataset.field;
+                    const list = loadTrains();
+                    if (list[i]) {
+                        list[i][field] = e.target.value.trim();
+                        localStorage.setItem(STORAGE_KEY_TRAINS, JSON.stringify(list));
+                        notifyMainBoard();
+                    }
+                });
+            });
+        }
+
+        window.editTrain = function(idx) {
+            const trains = loadTrains();
+            const t = trains[idx];
+            if (!t) return;
+            document.getElementById('editIndex').value = idx;
+            document.getElementById('fTime').value = t.time || '';
+            document.getElementById('fDelay').value = t.delay || '';
+            document.getElementById('fTrain').value = t.train || '';
+            document.getElementById('fLine').value = t.line || '';
+            document.getElementById('fDest').value = t.destination || '';
+            document.getElementById('fVia').value = t.via || '';
+            document.getElementById('fPlatform').value = t.platform || '';
+            document.getElementById('formTitle').textContent = 'Upravit existující vlak';
+            document.getElementById('saveTrainBtn').textContent = 'Uložit změny';
+            document.getElementById('cancelEditBtn').style.display = 'inline-block';
+            document.getElementById('fTime').focus();
+        };
+
+        window.deleteTrain = function(idx) {
+            const trains = loadTrains();
+            trains.splice(idx, 1);
+            saveTrains(trains);
+        };
+
+        function resetForm() {
+            document.getElementById('trainForm').reset();
+            document.getElementById('editIndex').value = '-1';
+            document.getElementById('formTitle').textContent = 'Přidat nový vlak';
+            document.getElementById('saveTrainBtn').textContent = 'Přidat vlak na tabuli';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+        }
+
+        document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+        document.getElementById('trainForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const trainObj = {
+                time: document.getElementById('fTime').value.trim(),
+                delay: document.getElementById('fDelay').value.trim(),
+                train: document.getElementById('fTrain').value.trim(),
+                line: document.getElementById('fLine').value.trim(),
+                destination: document.getElementById('fDest').value.trim().toUpperCase(),
+                via: document.getElementById('fVia').value.trim(),
+                platform: document.getElementById('fPlatform').value.trim()
+            };
+
+            const trains = loadTrains();
+            const editIdx = parseInt(document.getElementById('editIndex').value, 10);
+            if (editIdx >= 0 && editIdx < trains.length) {
+                trains[editIdx] = trainObj;
+            } else {
+                trains.push(trainObj);
+            }
+            saveTrains(trains);
+            resetForm();
+        });
+
+        document.getElementById('sortTimeBtn').addEventListener('click', () => {
+            const trains = loadTrains();
+            trains.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+            saveTrains(trains);
+        });
+
+        document.getElementById('clearAllBtn').addEventListener('click', () => {
+            saveTrains([]);
+        });
+
+        renderAlertUI();
+        renderAdminTable();
+    <\/script>
+</body>
+</html>`;
+        }
+
+        /**
+         * Otevře administrační panel v novém pop-up okně.
+         */
+        function openAdminPopup() {
+            const toast = document.getElementById('popupBlockedToast');
+            toast.classList.remove('show');
+
+            const adminWin = window.open('', 'SZ_Admin_Panel', 'width=940,height=740,resizable=yes,scrollbars=yes');
+            if (!adminWin || adminWin.closed || typeof adminWin.closed === 'undefined') {
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 6000);
+                return;
+            }
+
+            adminWin.document.open();
+            adminWin.document.write(getAdminWindowHTML());
+            adminWin.document.close();
+            adminWin.focus();
+        }
+
+        // Posluchače pro synchronizaci v reálném čase
+        if (channel) {
+            channel.addEventListener('message', (event) => {
+                if (event.data && event.data.type === 'UPDATE') {
+                    renderBoard();
+                }
+            });
+        }
+
+        window.addEventListener('storage', () => {
+            renderBoard();
+        });
+
+        document.getElementById('openAdminBtn').addEventListener('click', openAdminPopup);
+
+        // Inicializace po načtení stránky
+        updateClock();
+        setInterval(updateClock, 1000);
+        renderBoard();
+    </script>
+</body>
+</html>
