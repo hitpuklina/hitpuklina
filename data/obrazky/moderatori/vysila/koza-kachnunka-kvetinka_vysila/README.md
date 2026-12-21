@@ -1,1 +1,0 @@
-Oficiální fotka moderátorů HitPuklíny.
