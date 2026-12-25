@@ -4,265 +4,217 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>HitPuklína – Live Player</title>
+<title>HitPuklína Player</title>
 
 <style>
 * {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 body {
-    margin: 0;
     min-height: 100vh;
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
     padding: 20px;
-    background:
-        radial-gradient(circle at top, #292a31 0%, #090a0d 65%);
-    color: white;
     font-family: Arial, Helvetica, sans-serif;
+    color: white;
+    background:
+        radial-gradient(ellipse at 50% 20%, #8d1022 0%, transparent 55%),
+        radial-gradient(ellipse at 10% 85%, #650b1c 0%, transparent 45%),
+        radial-gradient(ellipse at 90% 80%, #430817 0%, transparent 50%),
+        linear-gradient(145deg, #21040b, #520817 50%, #170309);
 }
 
 .player {
+    position: relative;
     width: 100%;
-    max-width: 440px;
-    background: #17181e;
-    border-radius: 22px;
+    max-width: 390px;
+    min-height: 680px;
     overflow: hidden;
-    border: 1px solid #303139;
-    box-shadow: 0 20px 70px #000b;
+    border-radius: 25px;
+    padding: 32px 24px 24px;
+    text-align: center;
+    background:
+        linear-gradient(160deg, rgba(125, 12, 31, .75),
+        rgba(24, 3, 10, .96));
+    border: 1px solid rgba(255,255,255,.13);
+    box-shadow:
+        0 25px 70px rgba(0,0,0,.65),
+        inset 0 1px 1px rgba(255,255,255,.15);
 }
 
-.top-line {
-    height: 6px;
+.player::before {
+    content: "";
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    top: 180px;
+    left: 50%;
+    transform: translateX(-50%);
     background: #e51d2a;
+    filter: blur(100px);
+    opacity: .20;
+    pointer-events: none;
 }
 
 .content {
-    padding: 27px;
-}
-
-.header {
-    display: flex;
-    align-items: center;
-    gap: 13px;
+    position: relative;
+    z-index: 1;
 }
 
 .logo {
-    width: 55px;
-    height: 55px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #e51d2a;
-    border-radius: 13px;
-    font-size: 35px;
-    font-weight: 900;
+    width: 185px;
+    height: auto;
+    max-height: 130px;
+    object-fit: contain;
+    margin: 0 auto 13px;
+    filter: drop-shadow(0 5px 12px rgba(0,0,0,.5));
+}
+
+.slogan {
+    display: inline-block;
+    background: linear-gradient(180deg, #f02a38, #a90d20);
+    padding: 11px 25px;
+    border-radius: 5px 5px 15px 15px;
+    font-size: 15px;
+    font-weight: bold;
     font-style: italic;
+    letter-spacing: .5px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.3);
 }
 
-.brand {
-    font-size: 21px;
-    font-weight: 900;
-    letter-spacing: 1px;
-}
-
-.tagline {
-    color: #999;
-    font-size: 9px;
-    margin-top: 5px;
-    letter-spacing: 1px;
-}
-
-.live {
-    margin-left: auto;
-    color: #55e69a;
+.onair {
+    margin-top: 30px;
+    color: #ff5260;
     font-size: 11px;
     font-weight: bold;
+    letter-spacing: 3px;
 }
 
-.live::before {
-    content: "● ";
+.player-window {
+    margin-top: 15px;
+    height: 245px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: rgba(0,0,0,.35);
+    border: 1px solid rgba(255,255,255,.15);
+    box-shadow: inset 0 4px 15px rgba(0,0,0,.5);
 }
 
-.artwork {
-    width: 135px;
-    height: 135px;
-    margin: 38px auto 22px;
-    border-radius: 25px;
-    background: linear-gradient(145deg, #363943, #15161b);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 68px;
-    box-shadow: 0 10px 35px #0008;
-}
-
-h1 {
-    text-align: center;
-    font-size: 29px;
-    margin: 0;
-}
-
-.subtitle {
-    text-align: center;
-    color: #aaa;
-    font-size: 13px;
-    margin-top: 9px;
-}
-
-.live-label {
-    display: table;
-    margin: 20px auto 25px;
-    padding: 8px 15px;
-    background: #193b2b;
-    color: #6de5a0;
-    border-radius: 30px;
-    font-size: 10px;
-    font-weight: bold;
-}
-
-.player-box {
-    background: #24262d;
-    padding: 17px;
-    border-radius: 14px;
-}
-
-.player-heading {
-    font-size: 12px;
-    font-weight: bold;
-    margin-bottom: 13px;
-}
-
-.cstrEmbed {
+.player-window iframe {
     width: 100%;
-    min-height: 90px;
+    height: 100%;
+    border: 0;
+    background: transparent;
 }
 
-.cstrEmbed a {
-    color: white;
+.track {
+    margin-top: 30px;
+    text-align: center;
 }
 
-.region {
-    margin-top: 22px;
-    padding: 16px;
-    border-radius: 12px;
-    background: #24262d;
+.track-label {
+    font-size: 10px;
+    color: rgba(255,255,255,.55);
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+.track-title {
+    font-size: 23px;
+    font-weight: 900;
+    font-style: italic;
+    text-shadow: 0 3px 8px #000;
+}
+
+.track-artist {
+    margin-top: 8px;
+    color: #ff2639;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: .7px;
+    text-shadow: 0 3px 8px #000;
+}
+
+.bottom {
     display: flex;
     justify-content: space-between;
     align-items: center;
-}
-
-.region-label {
-    color: #999;
+    margin-top: 38px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,.13);
     font-size: 10px;
-    letter-spacing: 1px;
-}
-
-.region-name {
-    margin-top: 6px;
-    font-size: 13px;
     font-weight: bold;
+    letter-spacing: 2px;
 }
 
-footer {
-    text-align: center;
-    color: #777;
-    font-size: 10px;
-    margin-top: 27px;
+.bottom a {
+    color: white;
+    text-decoration: none;
 }
 
+.bottom a:hover {
+    color: #ff4352;
+}
+
+.frequency {
+    color: rgba(255,255,255,.55);
+}
+
+@media (max-width: 430px) {
+    .player {
+        min-height: 650px;
+        padding: 27px 18px 20px;
+    }
+
+    .logo {
+        width: 165px;
+    }
+}
 </style>
 </head>
 
 <body>
 
 <div class="player">
-
-    <div class="top-line"></div>
-
     <div class="content">
 
-        <div class="header">
+        <img
+            class="logo"
+            src="https://raw.githubusercontent.com/hitpuklina/hitpuklina/refs/heads/main/data/obrazky/logo/HITPUKLINA.png"
+            alt="HitPuklína">
 
-            <div class="logo">H</div>
+        <div class="slogan">...hudba, která tě baví!</div>
 
-            <div>
-                <div class="brand">HITPUKLÍNA</div>
-                <div class="tagline">
-                    TO NEJLEPŠÍ OD PUKLÍNSKÝCH LET
-                </div>
-            </div>
+        <div class="onair">● HITPUKLÍNA LIVE</div>
 
-            <div class="live">ONLINE</div>
-
+        <div class="player-window">
+            <iframe
+                src="https://hitpuklina.ismyradio.com/player"
+                title="HitPuklína online přehrávač"
+                allow="autoplay"
+                loading="eager">
+            </iframe>
         </div>
 
-        <div class="artwork">📻</div>
-
-        <h1>HitPuklína</h1>
-
-        <div class="subtitle">
-            To nejlepší od Puklínských let.
+        <div class="track">
+            <div class="track-label">PRÁVĚ HRAJE</div>
+            <div class="track-title">HITPUKLÍNA</div>
+            <div class="track-artist">TY NEJVĚTŠÍ PECKY!</div>
         </div>
 
-        <div class="live-label">
-            ● ŽIVÉ VYSÍLÁNÍ
+        <div class="bottom">
+            <span class="frequency">107,5 FM</span>
+            <a href="https://hitpuklina.ismyradio.com/player"
+               target="_blank" rel="noopener">
+                PLAYLIST ↗
+            </a>
         </div>
-
-        <div class="player-box">
-
-            <div class="player-heading">
-                POSLECHNI SI NÁS ŽIVĚ
-            </div>
-
-            <!-- CASTER.FM PLAYER -->
-
-<div
-    data-type="newStreamPlayer"
-    data-publicToken="3b8c6446-48ef-4767-8284-8b7e74029755"
-    data-theme="dark"
-    data-color="e51d2a"
-    data-channelId=""
-    data-rendered="false"
-    class="cstrEmbed">
-
-    <a href="https://www.caster.fm">Shoutcast Hosting</a>
-    <a href="https://www.caster.fm">Stream Hosting</a>
-    <a href="https://www.caster.fm">Radio Server Hosting</a>
-
-</div>
-
-            <script src="https://cdn.cloud.caster.fm//widgets/embed.js"></script>
-
-        </div>
-
-        <div class="region">
-
-            <div>
-                <div class="region-label">
-                    VAŠE LOKALITA
-                </div>
-
-                <div class="region-name">
-                    Lokalita bude doplněna
-                </div>
-            </div>
-
-            <span>📍</span>
-
-        </div>
-
-        <footer>
-            HITPUKLÍNA © 2026
-            <br>
-            VŠECHNA PRÁVA VYHRAZENA
-        </footer>
 
     </div>
-
 </div>
 
 </body>
