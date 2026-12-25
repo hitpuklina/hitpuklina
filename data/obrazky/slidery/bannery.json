@@ -1,0 +1,17 @@
+[
+  {
+    "image": "banner1.jpg",
+    "link": "hitparada.html",
+    "alt": "HitParáda"
+  },
+  {
+    "image": "banner2.jpg",
+    "link": "program.html",
+    "alt": "Program HitPuklíny"
+  },
+  {
+    "image": "banner3.png",
+    "link": "prehravac.html",
+    "alt": "Poslouchej živě"
+  }
+]
