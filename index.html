@@ -215,18 +215,93 @@
         }
 
         .hero-banner {
-            position: relative; min-height: 340px;
+            position: relative;
+            min-height: 340px;
+            height: clamp(240px, 34vw, 430px);
+            background: #250303;
+            overflow: hidden;
+            isolation: isolate;
+        }
+        .hero-slides, .hero-slide {
+            position: absolute;
+            inset: 0;
+        }
+        .hero-slide {
+            display: block;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 650ms ease, visibility 650ms ease;
             background: linear-gradient(115deg, #ff7b00 0%, #e30613 55%, #3d0000 100%);
-            display: flex; align-items: center; padding: 36px 45px; overflow: hidden;
         }
-        .hero-overlay { width: 100%; display: flex; justify-content: flex-end; }
-        .hero-text { max-width: 520px; text-align: center; }
-        .hero-text h1 {
-            font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 54px; line-height: 1.02;
-            text-transform: uppercase; margin-bottom: 15px; text-shadow: 2px 2px 8px rgba(0,0,0,0.4);
-            letter-spacing: 0.8px;
+        .hero-slide.is-active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 1;
         }
-        .hero-text p { font-size: 21px; font-weight: 500; margin-bottom: 22px; letter-spacing: 0.4px; }
+        .hero-slide img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .hero-slide:focus-visible, .hero-arrow:focus-visible, .hero-dot:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: -5px;
+        }
+        .hero-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 3;
+            width: 44px;
+            height: 54px;
+            border: 1px solid rgba(255,255,255,.45);
+            border-radius: 3px;
+            color: #fff;
+            background: rgba(0,0,0,.58);
+            font-size: 23px;
+            cursor: pointer;
+            transition: background .2s ease;
+        }
+        .hero-arrow:hover { background: #e30613; }
+        .hero-arrow-prev { left: 16px; }
+        .hero-arrow-next { right: 16px; }
+        .hero-dots {
+            position: absolute;
+            z-index: 4;
+            left: 0;
+            right: 0;
+            bottom: 14px;
+            display: flex;
+            justify-content: center;
+            gap: 9px;
+        }
+        .hero-dot {
+            width: 10px;
+            height: 10px;
+            padding: 0;
+            border: 1px solid #fff;
+            border-radius: 50%;
+            background: rgba(0,0,0,.45);
+            cursor: pointer;
+        }
+        .hero-dot.is-active { background: #e30613; border-color: #e30613; transform: scale(1.2); }
+        .hero-loading {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            color: #fff;
+            text-align: center;
+            background: linear-gradient(115deg, #ff7b00 0%, #e30613 55%, #3d0000 100%);
+            font-size: 24px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hero-slide { transition: none; }
+        }
         .btn-red {
             display: inline-block; background: #e30613; color: #fff;
             font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 17px; padding: 10px 28px;
@@ -487,14 +562,16 @@
     </nav>
 
     <main class="container main-wrapper">
-        <section class="hero-banner">
-            <div class="hero-overlay">
-                <div class="hero-text">
-                    <h1>TVOJE PŘÁNÍ,<br>NAŠE VÝZVA!</h1>
-                    <p>DOKÁŽE RANNÍ TROJKA SPLNIT TO,<br>O CO SI ŘEKNETE?</p>
-                    <a href="program.html" class="btn-red">VÍCE INFORMACÍ</a>
-                </div>
-            </div>
+        <section class="hero-banner" id="promo-slider" aria-label="Propagační bannery HitPuklíny">
+            <div class="hero-loading" id="hero-loading">Načítám bannery HitPuklíny…</div>
+            <div class="hero-slides" id="hero-slides"></div>
+            <button class="hero-arrow hero-arrow-prev" id="hero-prev" type="button" aria-label="Předchozí banner">
+                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            </button>
+            <button class="hero-arrow hero-arrow-next" id="hero-next" type="button" aria-label="Další banner">
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            </button>
+            <div class="hero-dots" id="hero-dots" aria-label="Výběr banneru"></div>
         </section>
 
         <div class="content-columns">
@@ -553,11 +630,109 @@
         const PLAYLIST_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCB4dAEzz6N1jsAaQUD6St7y3iqRnLGd1D4oezpKElVWz5ZHHps1imJvpvgwUwOwdryGr2KMksjHJM/pub?gid=0&single=true&output=csv';
         const ARTICLES_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSdDheBAbEJ-9kaNsfnIUxPXoUjfbqZQqo6Sx4rGuEhcNy1_Gd2SMYSZQ-FL7pCJE2YZ540kr7CUZB0/pub?output=csv';
         const MIKROFON_2359_PHOTO = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/obrazky/moderatori/_vysila/mikrofon.png';
-        const RADIO_PLAYER_URL = 'prehravac.html';
+        const RADIO_PLAYER_URL = 'https://hitpuklina.ismyradio.com/player';
+
+        const PROMO_BANNERS_URL = 'data/obrazky/slidery/bannery.json';
+        let promoSlides = [];
+        let promoCurrentIndex = 0;
+        let promoTimer = null;
+
+        async function initPromoSlider() {
+            const slider = document.getElementById('promo-slider');
+            const slidesEl = document.getElementById('hero-slides');
+            const dotsEl = document.getElementById('hero-dots');
+            const loadingEl = document.getElementById('hero-loading');
+            const prevBtn = document.getElementById('hero-prev');
+            const nextBtn = document.getElementById('hero-next');
+
+            if (!slider || !slidesEl || !dotsEl) return;
+
+            try {
+                const response = await fetch(`${PROMO_BANNERS_URL}?t=${Date.now()}`, { cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const banners = await response.json();
+
+                promoSlides = Array.isArray(banners)
+                    ? banners.filter(item => item && typeof item.image === 'string' && item.image.trim())
+                    : [];
+
+                if (promoSlides.length === 0) throw new Error('Seznam bannerů je prázdný.');
+
+                slidesEl.innerHTML = promoSlides.map((banner, index) => {
+                    const imageUrl = `data/obrazky/slidery/${banner.image}`;
+                    const alt = String(banner.alt || 'Propagační banner HitPuklíny')
+                        .replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+                    const image = `<img src="${imageUrl}" alt="${alt}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
+                    const content = banner.link
+                        ? `<a class="hero-slide${index === 0 ? ' is-active' : ''}" href="${String(banner.link).replace(/"/g, '&quot;')}" aria-label="${alt}">${image}</a>`
+                        : `<div class="hero-slide${index === 0 ? ' is-active' : ''}">${image}</div>`;
+                    return content;
+                }).join('');
+
+                dotsEl.innerHTML = promoSlides.map((banner, index) =>
+                    `<button class="hero-dot${index === 0 ? ' is-active' : ''}" type="button" data-slide="${index}" aria-label="Zobrazit banner ${index + 1}" aria-current="${index === 0 ? 'true' : 'false'}"></button>`
+                ).join('');
+
+                if (loadingEl) loadingEl.style.display = 'none';
+                const hasMultiple = promoSlides.length > 1;
+                prevBtn.hidden = !hasMultiple;
+                nextBtn.hidden = !hasMultiple;
+                dotsEl.hidden = !hasMultiple;
+
+                const showSlide = (index) => {
+                    promoCurrentIndex = (index + promoSlides.length) % promoSlides.length;
+                    slidesEl.querySelectorAll('.hero-slide').forEach((slide, i) => {
+                        slide.classList.toggle('is-active', i === promoCurrentIndex);
+                    });
+                    dotsEl.querySelectorAll('.hero-dot').forEach((dot, i) => {
+                        dot.classList.toggle('is-active', i === promoCurrentIndex);
+                        dot.setAttribute('aria-current', i === promoCurrentIndex ? 'true' : 'false');
+                    });
+                };
+
+                const stopAuto = () => {
+                    if (promoTimer) {
+                        clearInterval(promoTimer);
+                        promoTimer = null;
+                    }
+                };
+                const startAuto = () => {
+                    stopAuto();
+                    if (promoSlides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        promoTimer = setInterval(() => showSlide(promoCurrentIndex + 1), 6000);
+                    }
+                };
+
+                prevBtn.addEventListener('click', () => { showSlide(promoCurrentIndex - 1); startAuto(); });
+                nextBtn.addEventListener('click', () => { showSlide(promoCurrentIndex + 1); startAuto(); });
+                dotsEl.addEventListener('click', event => {
+                    const dot = event.target.closest('[data-slide]');
+                    if (!dot) return;
+                    showSlide(Number(dot.dataset.slide));
+                    startAuto();
+                });
+
+                slider.addEventListener('mouseenter', stopAuto);
+                slider.addEventListener('mouseleave', startAuto);
+                slider.addEventListener('focusin', stopAuto);
+                slider.addEventListener('focusout', event => {
+                    if (!slider.contains(event.relatedTarget)) startAuto();
+                });
+
+                showSlide(0);
+                startAuto();
+            } catch (error) {
+                console.error('Chyba při načítání promo bannerů:', error);
+                if (loadingEl) loadingEl.textContent = 'Bannery se nepodařilo načíst. Zkontrolujte soubor bannery.json.';
+                prevBtn.hidden = true;
+                nextBtn.hidden = true;
+                dotsEl.hidden = true;
+            }
+        }
 
         function openRadioPopup() {
-            const width = 430;
-            const height = 740;
+            const width = 460;
+            const height = 640;
             const left = Math.max(0, Math.round((window.screen.width - width) / 2));
             const top = Math.max(0, Math.round((window.screen.height - height) / 2));
             const features = `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=no,toolbar=no,menubar=no,location=no`;
@@ -948,6 +1123,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             initDropdowns();
+            initPromoSlider();
             loadCurrentProgram();
             loadCurrentSong();
             loadArticles();
@@ -970,6 +1146,3 @@
     </script>
 </body>
 </html>
-```[cite: 4, 6]
-
-Ještě malá technická poznámka: pokud testuješ otevírání `prehravac.html` lokálně dvojklikem přes `file://`, některé prohlížeče mohou blokovat `window.open()` nebo omezovat vyskakovací okna, dokud to není spuštěné přes lokální server nebo webhosting. Který další soubor chceš upravit?
