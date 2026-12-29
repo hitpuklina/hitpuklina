@@ -1,1 +1,0 @@
-Fotografie moderátorů HitPuklíny
