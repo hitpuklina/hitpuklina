@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -481,7 +482,7 @@
                     <img src="https://github.com/hitpuklina/hitpuklina/blob/main/data/obrazky/logo/HITPUKLINA.png?raw=true" alt="HitPuklína - Ty největší pecky z devadesátek!">
                 </a>
             </div>
-            
+
             <div class="presenter-cutout">
                 <img id="onair-photo" src="" alt="Moderátor" style="display: none;">
             </div>
@@ -627,15 +628,16 @@
 
     <script>
         const PROGRAM_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTrf7qr_vr2OVFTYSsqCZCow8n9oAHv-ZgvHfnq-MBPO1AyqkmYXJxT0U9YMfJL_ezuS818QjmzJuJf/pub?gid=0&single=true&output=csv';
-        const PLAYLIST_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCB4dAEzz6N1jsAaQUD6St7y3iqRnLGd1D4oezpKElVWz5ZHHps1imJvpvgwUwOwdryGr2KMksjHJM/pub?gid=0&single=true&output=csv';
+        const PLAYLIST_CSV_URL = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/playlist/playlist.csv';
         const ARTICLES_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSdDheBAbEJ-9kaNsfnIUxPXoUjfbqZQqo6Sx4rGuEhcNy1_Gd2SMYSZQ-FL7pCJE2YZ540kr7CUZB0/pub?output=csv';
         const MIKROFON_2359_PHOTO = 'https://raw.githubusercontent.com/hitpuklina/hitpuklina/main/data/obrazky/moderatori/_vysila/mikrofon.png';
         const RADIO_PLAYER_URL = 'prehravac.html';
-
         const PROMO_BANNERS_URL = 'data/obrazky/slidery/bannery.json';
+
         let promoSlides = [];
         let promoCurrentIndex = 0;
         let promoTimer = null;
+        let playlistLoading = false;
 
         async function initPromoSlider() {
             const slider = document.getElementById('promo-slider');
@@ -798,63 +800,161 @@
                     current += char;
                 }
             }
+
             if (current !== '' || row.length > 0) {
                 row.push(current.trim());
                 if (row.some(cell => cell !== '')) rows.push(row);
             }
+
             return rows;
         }
 
         function formatTimeNoLeadingZero(timeStr) {
             if (!timeStr) return '--:--';
-            const clean = timeStr.trim();
-            const match = clean.match(/^0?(\d{1,2}):(\d{2})$/);
-            if (!match) return clean;
-            const hours = parseInt(match[1], 10);
-            const minutes = match[2];
-            return `${hours}:${minutes}`;
+            const match = String(timeStr).trim().match(/^0?(\d{1,2}):(\d{2})/);
+            if (!match) return String(timeStr).trim();
+            return `${parseInt(match[1], 10)}:${match[2]}`;
         }
 
-        function timeToMinutes(timeStr) {
-            if (!timeStr) return 0;
-            const parts = timeStr.split(':');
-            const h = parseInt(parts[0], 10) || 0;
-            const m = parseInt(parts[1], 10) || 0;
-            return h * 60 + m;
+        function parsePlaylistDateTime(value) {
+            if (!value) return null;
+
+            // PlayIt: YYYY-MM-DD HH:mm:ss – interpretovat jako místní čas.
+            const match = String(value).trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+            if (!match) return null;
+
+            const [, year, month, day, hour, minute, second = '0'] = match;
+            const date = new Date(
+                Number(year),
+                Number(month) - 1,
+                Number(day),
+                Number(hour),
+                Number(minute),
+                Number(second)
+            );
+
+            return Number.isNaN(date.getTime()) ? null : date;
         }
 
-        function isSameCzechDate(csvDateStr, dateObj) {
-            if (!csvDateStr) return false;
-            const clean = csvDateStr.replace(/\s+/g, '');
-            if (clean.includes('.')) {
-                const parts = clean.split('.');
-                if (parts.length < 3) return false;
-                return parseInt(parts[0], 10) === dateObj.getDate() &&
-                       parseInt(parts[1], 10) === (dateObj.getMonth() + 1) &&
-                       parseInt(parts[2], 10) === dateObj.getFullYear();
+        function parseDuration(value) {
+            if (!value) return 0;
+
+            const match = String(value).trim().match(/^(\d+):([0-5]?\d):([0-5]?\d)$/);
+            if (!match) return 0;
+
+            const hours = Number(match[1]);
+            const minutes = Number(match[2]);
+            const seconds = Number(match[3]);
+
+            return (hours * 3600 + minutes * 60 + seconds) * 1000;
+        }
+
+        function formatDateTime(date) {
+            if (!(date instanceof Date) || Number.isNaN(date.getTime())) return '--:--';
+            return `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[char]);
+        }
+
+        function getPlaylistItems(rows) {
+            if (!rows.length) return [];
+
+            const headerIndex = rows.findIndex(row =>
+                row.some(cell => String(cell).trim().toLowerCase() === 'played time')
+            );
+
+            if (headerIndex === -1) {
+                throw new Error('V CSV nebyla nalezena hlavička Played Time.');
             }
-            if (clean.includes('-')) {
-                const parts = clean.split('-');
-                if (parts.length < 3) return false;
-                return parseInt(parts[2], 10) === dateObj.getDate() &&
-                       parseInt(parts[1], 10) === (dateObj.getMonth() + 1) &&
-                       parseInt(parts[0], 10) === dateObj.getFullYear();
+
+            const headers = rows[headerIndex].map(value =>
+                String(value).replace(/^\uFEFF/, '').trim().toLowerCase()
+            );
+
+            const playedTimeIndex = headers.indexOf('played time');
+            const artistIndex = headers.indexOf('artist');
+            const titleIndex = headers.indexOf('title');
+            const durationIndex = headers.indexOf('duration');
+
+            if ([playedTimeIndex, artistIndex, titleIndex, durationIndex].some(index => index === -1)) {
+                throw new Error('CSV neobsahuje všechny požadované sloupce.');
             }
-            return false;
-        }
 
-        function isTimeInSlot(startStr, endStr, currentMinutes) {
-            const startMin = timeToMinutes(startStr);
-            let endMin = timeToMinutes(endStr);
+            const items = [];
 
-            if (endMin <= startMin) {
-                if (endMin === 0) {
-                    endMin = 24 * 60;
-                } else {
-                    return currentMinutes >= startMin || currentMinutes < endMin;
+            for (let i = headerIndex + 1; i < rows.length; i++) {
+                const cols = rows[i];
+
+                // Opakované hlavičky, které PlayIt může vložit po novém spuštění, přeskočíme.
+                if (String(cols[playedTimeIndex] || '').trim().toLowerCase() === 'played time') {
+                    continue;
                 }
+
+                const start = parsePlaylistDateTime(cols[playedTimeIndex]);
+                const durationMs = parseDuration(cols[durationIndex]);
+
+                if (!start || durationMs <= 0) continue;
+
+                const end = new Date(start.getTime() + durationMs);
+                const artist = String(cols[artistIndex] || '').trim();
+                const title = String(cols[titleIndex] || '').trim();
+
+                items.push({
+                    start,
+                    end,
+                    artist,
+                    title,
+                    durationMs
+                });
             }
-            return currentMinutes >= startMin && currentMinutes < endMin;
+
+            return items.sort((a, b) => a.start.getTime() - b.start.getTime());
+        }
+
+        function getDisplayArtist(item) {
+            return item.artist || 'HITPUKLÍNA';
+        }
+
+        function getDisplayTitle(item) {
+            return item.title || 'TO NEJLEPŠÍ OD 90. LET';
+        }
+
+        function renderPlayedSongs(items, now) {
+            const playedListEl = document.getElementById('played-songs-list');
+            if (!playedListEl) return;
+
+            const todayItems = items
+                .filter(item =>
+                    item.start.getFullYear() === now.getFullYear() &&
+                    item.start.getMonth() === now.getMonth() &&
+                    item.start.getDate() === now.getDate() &&
+                    item.end.getTime() <= now.getTime()
+                )
+                .sort((a, b) => b.start.getTime() - a.start.getTime())
+                .slice(0, 10);
+
+            if (todayItems.length === 0) {
+                playedListEl.innerHTML = '<div class="played-empty">Dnes ještě nebyla dokončena žádná písnička.</div>';
+                return;
+            }
+
+            playedListEl.innerHTML = todayItems.map(item => `
+                <div class="played-song-row">
+                    <span class="played-time">${formatDateTime(item.start)}–${formatDateTime(item.end)}</span>
+                    <div>
+                        <span class="played-artist">${escapeHTML(getDisplayArtist(item))}</span>
+                        <span class="played-title"> – ${escapeHTML(getDisplayTitle(item))}</span>
+                    </div>
+                </div>
+            `).join('');
         }
 
         async function loadCurrentProgram() {
@@ -900,6 +1000,8 @@
             try {
                 const sep = PROGRAM_CSV_URL.includes('?') ? '&' : '?';
                 const response = await fetch(`${PROGRAM_CSV_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
                 const csvText = await response.text();
                 const rows = parseCSV(csvText);
                 if (rows.length < 2) return;
@@ -917,25 +1019,38 @@
                     const rowDay = (cols[1] || '').toUpperCase().trim();
                     if (rowDay !== currentDay) continue;
 
-                    if (isTimeInSlot(cols[2], cols[3], currentMinutes)) {
+                    const startMin = timeToMinutes(cols[2]);
+                    let endMin = timeToMinutes(cols[3]);
+
+                    if (endMin <= startMin) {
+                        if (endMin === 0) endMin = 24 * 60;
+                        else if (currentMinutes >= startMin || currentMinutes < endMin) {
+                            if (mode === 'ZMĚNA' || mode === 'ZMENA') changeIndex = i;
+                            else if (standardIndex === -1) standardIndex = i;
+                            continue;
+                        }
+                    }
+
+                    if (currentMinutes >= startMin && currentMinutes < endMin) {
                         if (mode === 'ZMĚNA' || mode === 'ZMENA') {
                             changeIndex = i;
                             break;
                         }
-                        if (standardIndex === -1) {
-                            standardIndex = i;
-                        }
+                        if (standardIndex === -1) standardIndex = i;
                     }
                 }
 
                 let activeIndex = changeIndex !== -1 ? changeIndex : standardIndex;
 
                 if (activeIndex === -1) {
-                    const foundToday = rows.findIndex((r, idx) => idx > 0 && (r[1] || '').toUpperCase().trim() === currentDay);
+                    const foundToday = rows.findIndex((r, idx) =>
+                        idx > 0 && (r[1] || '').toUpperCase().trim() === currentDay
+                    );
                     activeIndex = foundToday !== -1 ? foundToday : 1;
                 }
 
                 const activeSlot = rows[activeIndex];
+
                 if (activeSlot) {
                     fromEl.textContent = formatTimeNoLeadingZero(activeSlot[2]);
                     toEl.textContent = formatTimeNoLeadingZero(activeSlot[3]);
@@ -959,6 +1074,9 @@
                         photoEl.src = photoUrl;
                         photoEl.alt = activeSlot[5] || 'Moderátor';
                         photoEl.style.display = 'block';
+                    } else {
+                        photoEl.removeAttribute('src');
+                        photoEl.style.display = 'none';
                     }
                 }
             } catch (error) {
@@ -968,6 +1086,9 @@
         }
 
         async function loadCurrentSong() {
+            if (playlistLoading) return;
+            playlistLoading = true;
+
             const songFromEl = document.getElementById('song-from');
             const songToEl = document.getElementById('song-to');
             const songArtistEl = document.getElementById('song-artist');
@@ -978,117 +1099,88 @@
 
             try {
                 const sep = PLAYLIST_CSV_URL.includes('?') ? '&' : '?';
-                const response = await fetch(`${PLAYLIST_CSV_URL}${sep}t=${Date.now()}&r=${Math.random().toString(36).slice(2, 8)}`, { cache: 'no-store' });
+                const response = await fetch(`${PLAYLIST_CSV_URL}${sep}t=${Date.now()}`, {
+                    cache: 'no-store'
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
                 const csvText = await response.text();
                 const rows = parseCSV(csvText);
-                if (rows.length < 2) {
-                    if (playedListEl) playedListEl.innerHTML = '<div class="played-empty">Zatím nejsou k dispozici žádné odehrané písničky.</div>';
-                    return;
-                }
-
+                const items = getPlaylistItems(rows);
                 const now = new Date();
-                const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
-                const dataRows = rows.slice(1).filter(cols => cols[2] || cols[3]);
-                const todayRows = dataRows.filter(cols => isSameCzechDate(cols[4], now));
-                const sourceRows = todayRows.length > 0 ? todayRows : dataRows;
+                renderPlayedSongs(items, now);
 
-                const items = sourceRows
-                    .map(cols => {
-                        const startMin = timeToMinutes(cols[0]);
-                        let endMin = timeToMinutes(cols[1]);
-                        if (endMin === 0 && startMin > 0) endMin = 24 * 60;
-                        return { cols, startMin, endMin };
-                    })
-                    .sort((a, b) => a.startMin - b.startMin);
+                // Aktuální skladba musí skutečně časově probíhat právě teď.
+                const currentIndex = items.findIndex(item =>
+                    now.getTime() >= item.start.getTime() &&
+                    now.getTime() < item.end.getTime()
+                );
 
-                if (items.length === 0) return;
+                if (currentIndex === -1) {
+                    songFromEl.textContent = '--:--';
+                    songToEl.textContent = '--:--';
+                    songArtistEl.textContent = 'ČEKÁME NA SKLADBU';
+                    songTitleEl.textContent = 'HITPUKLÍNA';
+                    nextSongArtistEl.textContent = '';
+                    nextSongTitleEl.textContent = '';
 
-                if (playedListEl) {
-                    const playedItems = items
-                        .filter(item => item.endMin <= currentMinutes)
-                        .sort((a, b) => b.endMin - a.endMin)
-                        .slice(0, 10);
-
-                    if (playedItems.length === 0) {
-                        playedListEl.innerHTML = '<div class="played-empty">Dnes ještě nebyla dokončena žádná písnička.</div>';
-                    } else {
-                        playedListEl.innerHTML = playedItems.map(item => `
-                            <div class="played-song-row">
-                                <span class="played-time">${formatTimeNoLeadingZero(item.cols[0])}–${formatTimeNoLeadingZero(item.cols[1])}</span>
-                                <div>
-                                    <span class="played-artist">${item.cols[2] || 'HITPUKLÍNA'}</span>
-                                    ${item.cols[3] ? `<span class="played-title"> – ${item.cols[3]}</span>` : ''}
-                                </div>
-                            </div>
-                        `).join('');
-                    }
-                }
-
-                let currentIdx = -1;
-                let finishingIdx = -1;
-
-                for (let i = 0; i < items.length; i++) {
-                    const item = items[i];
-                    if (currentMinutes === item.endMin) {
-                        finishingIdx = i;
-                    }
-                    if (currentMinutes >= item.startMin && currentMinutes < item.endMin) {
-                        currentIdx = i;
-                    }
-                }
-
-                if (finishingIdx !== -1) {
-                    const finishedItem = items[finishingIdx];
-                    const nextItem = items[finishingIdx + 1];
-
-                    songFromEl.textContent = '';
-                    songToEl.textContent = '';
-                    songArtistEl.textContent = 'Rádio HitPuklína';
-                    songTitleEl.textContent = 'To nejlepší od Puklínských let';
-
-                    if (nextItem) {
-                        nextSongArtistEl.textContent = nextItem.cols[2] || '';
-                        nextSongTitleEl.textContent = nextItem.cols[3] || '';
-                    } else {
-                        nextSongArtistEl.textContent = finishedItem.cols[5] || '';
-                        nextSongTitleEl.textContent = finishedItem.cols[6] || '';
+                    // Pokud CSV obsahuje budoucí položku, zobrazíme ji jako následující.
+                    const upcomingItem = items.find(item => item.start.getTime() > now.getTime());
+                    if (upcomingItem) {
+                        nextSongArtistEl.textContent = getDisplayArtist(upcomingItem);
+                        nextSongTitleEl.textContent = getDisplayTitle(upcomingItem);
                     }
                     return;
                 }
 
-                if (currentIdx === -1) {
-                    currentIdx = items.findIndex(item => item.startMin > currentMinutes);
-                }
-                if (currentIdx === -1) {
-                    currentIdx = items.length - 1;
-                }
+                const activeItem = items[currentIndex];
+                const nextItem = items[currentIndex + 1];
 
-                const activeItem = items[currentIdx];
-                const nextItem = items[currentIdx + 1];
+                // Červený sloupec: skutečný začátek a vypočítaný konec.
+                songFromEl.textContent = formatDateTime(activeItem.start);
+                songToEl.textContent = formatDateTime(activeItem.end);
 
-                songFromEl.textContent = formatTimeNoLeadingZero(activeItem.cols[0]);
-                songToEl.textContent = formatTimeNoLeadingZero(activeItem.cols[1]);
-                songArtistEl.textContent = activeItem.cols[2] || 'HITPUKLÍNA';
-                songTitleEl.textContent = activeItem.cols[3] || 'HRAJEME PRO VÁS';
+                // Aktuální skladba: interpret červeně tučně, název šedě.
+                songArtistEl.textContent = getDisplayArtist(activeItem);
+                songTitleEl.textContent = getDisplayTitle(activeItem);
 
+                // Další skladbu ukazujeme jen tehdy, když ji CSV skutečně obsahuje.
                 if (nextItem) {
-                    nextSongArtistEl.textContent = nextItem.cols[2] || '';
-                    nextSongTitleEl.textContent = nextItem.cols[3] || '';
+                    nextSongArtistEl.textContent = getDisplayArtist(nextItem);
+                    nextSongTitleEl.textContent = getDisplayTitle(nextItem);
                 } else {
-                    nextSongArtistEl.textContent = activeItem.cols[5] || '';
-                    nextSongTitleEl.textContent = activeItem.cols[6] || '';
+                    nextSongArtistEl.textContent = '';
+                    nextSongTitleEl.textContent = '';
                 }
+
             } catch (error) {
                 console.error('Chyba při načítání playlistu:', error);
+
+                if (playedListEl) {
+                    playedListEl.innerHTML = '<div class="played-empty">Playlist se nepodařilo načíst.</div>';
+                }
+
+                songFromEl.textContent = '--:--';
+                songToEl.textContent = '--:--';
+                songArtistEl.textContent = 'PLAYLIST NENÍ DOSTUPNÝ';
+                songTitleEl.textContent = 'ZKUSTE TO ZA CHVÍLI';
+                nextSongArtistEl.textContent = '';
+                nextSongTitleEl.textContent = '';
+            } finally {
+                playlistLoading = false;
             }
         }
 
         async function loadArticles() {
             const container = document.getElementById('articles-container');
+
             try {
                 const sep = ARTICLES_CSV_URL.includes('?') ? '&' : '?';
                 const response = await fetch(`${ARTICLES_CSV_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
                 const csvText = await response.text();
                 const rows = parseCSV(csvText);
 
@@ -1099,14 +1191,15 @@
                     if (!title) continue;
 
                     const imgSrc = photo || 'https://via.placeholder.com/300x300/220505/ffffff?text=HitPuklína';
+
                     container.insertAdjacentHTML('beforeend', `
                         <article class="article-card">
                             <div class="article-thumb">
-                                <img src="${imgSrc}" alt="${title}">
+                                <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(title)}">
                             </div>
                             <div class="article-body">
-                                <h3>${title}</h3>
-                                <p>${desc || ''}</p>
+                                <h3>${escapeHTML(title)}</h3>
+                                <p>${escapeHTML(desc || '')}</p>
                             </div>
                         </article>
                     `);
@@ -1128,10 +1221,15 @@
             loadCurrentSong();
             loadArticles();
 
+            // Program moderátorů se obnovuje každou minutu.
             setInterval(() => {
                 loadCurrentProgram();
-                loadCurrentSong();
             }, 60000);
+
+            // Playlist se obnovuje každých 10 sekund.
+            setInterval(() => {
+                loadCurrentSong();
+            }, 10000);
 
             ['main-live-btn', 'float-play-btn'].forEach(id => {
                 const btn = document.getElementById(id);
