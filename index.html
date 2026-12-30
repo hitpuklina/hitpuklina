@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -921,154 +920,252 @@
             `).join('');
         }
 
-        async function loadCurrentProgram() {
-            if (programLoading) return;
-            programLoading = true;
+        
 
-            const now = new Date();
-            const isExact2359 = now.getHours() === 23 && now.getMinutes() === 59;
+async function loadCurrentProgram() {
+    if (programLoading) return;
+    programLoading = true;
 
-            const airBoxEl = document.getElementById('presenter-air-box');
-            const fromEl = document.getElementById('onair-from');
-            const dividerEl = document.getElementById('onair-divider');
-            const toEl = document.getElementById('onair-to');
-            const presenterEl = document.getElementById('onair-presenter');
-            const showEl = document.getElementById('onair-show');
-            const nextShowRowEl = document.getElementById('next-show-row');
-            const nextShowNameEl = document.getElementById('next-show-name');
-            const photoEl = document.getElementById('onair-photo');
+    const now = new Date();
+    const isExact2359 =
+        now.getHours() === 23 && now.getMinutes() === 59;
 
-            try {
-                if (isExact2359) {
-                    airBoxEl.classList.add('is-2359');
-                    fromEl.textContent = '';
-                    fromEl.style.display = 'none';
-                    dividerEl.className = 'dots-only';
-                    toEl.textContent = '23:59';
-                    toEl.className = 'time-2359';
-                    toEl.style.display = 'block';
+    const airBoxEl = document.getElementById('presenter-air-box');
+    const fromEl = document.getElementById('onair-from');
+    const dividerEl = document.getElementById('onair-divider');
+    const toEl = document.getElementById('onair-to');
+    const presenterEl = document.getElementById('onair-presenter');
+    const showEl = document.getElementById('onair-show');
+    const nextShowRowEl = document.getElementById('next-show-row');
+    const nextShowNameEl = document.getElementById('next-show-name');
+    const photoEl = document.getElementById('onair-photo');
 
-                    presenterEl.textContent = 'AUTOMAT';
-                    showEl.textContent = 'TO NEJLEPŠÍ OD 90.LET';
-                    nextShowRowEl.style.display = 'none';
+    try {
+        if (isExact2359) {
+            airBoxEl.classList.add('is-2359');
+            fromEl.textContent = '';
+            fromEl.style.display = 'none';
+            dividerEl.className = 'dots-only';
+            toEl.textContent = '23:59';
+            toEl.className = 'time-2359';
+            toEl.style.display = 'block';
 
-                    photoEl.src = MIKROFON_2359_PHOTO;
-                    photoEl.alt = 'AUTOMAT';
-                    photoEl.style.display = 'block';
-                    return;
-                }
+            presenterEl.textContent = 'AUTOMAT';
+            showEl.textContent = 'TO NEJLEPŠÍ OD 90. LET';
+            nextShowRowEl.style.display = 'none';
 
-                airBoxEl.classList.remove('is-2359');
-                fromEl.style.display = 'block';
-                dividerEl.className = '';
-                toEl.className = '';
-                toEl.style.display = 'block';
-                nextShowRowEl.style.display = 'block';
+            photoEl.src = MIKROFON_2359_PHOTO;
+            photoEl.alt = 'AUTOMAT';
+            photoEl.style.display = 'block';
+            return;
+        }
 
-                const sep = PROGRAM_CSV_URL.includes('?') ? '&' : '?';
-                const response = await fetch(`${PROGRAM_CSV_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
+        airBoxEl.classList.remove('is-2359');
+        fromEl.style.display = 'block';
+        dividerEl.className = '';
+        toEl.className = '';
+        toEl.style.display = 'block';
+        nextShowRowEl.style.display = 'block';
 
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const sep = PROGRAM_CSV_URL.includes('?') ? '&' : '?';
+        const response = await fetch(
+            `${PROGRAM_CSV_URL}${sep}t=${Date.now()}`,
+            { cache: 'no-store' }
+        );
 
-                const csvText = await response.text();
-                const rows = parseCSV(csvText);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
 
-                if (rows.length < 2) throw new Error('Tabulka programu je prázdná.');
+        const rows = parseCSV(await response.text());
 
-                const daysCZ = ['NEDĚLE', 'PONDĚLÍ', 'ÚTERÝ', 'STŘEDA', 'ČTVRTEK', 'PÁTEK', 'SOBOTA'];
-                const currentDay = daysCZ[now.getDay()];
-                const currentMinutes = now.getHours() * 60 + now.getMinutes();
+        if (rows.length < 2) {
+            throw new Error('Tabulka programu je prázdná.');
+        }
 
-                let changeIndex = -1;
-                let standardIndex = -1;
+        // Načtení sloupců podle názvů hlaviček.
+        const headers = rows[0].map(value =>
+            String(value).replace(/^\uFEFF/, '').trim().toUpperCase()
+        );
 
-                for (let i = 1; i < rows.length; i++) {
-                    const cols = rows[i];
-                    const mode = (cols[0] || '').toUpperCase().trim();
-                    const rowDay = (cols[1] || '').toUpperCase().trim();
+        const col = {
+            mode: headers.indexOf('REŽIM'),
+            description: headers.indexOf('POPIS'),
+            day: headers.indexOf('DEN'),
+            from: headers.indexOf('OD_HOD'),
+            to: headers.indexOf('DO_HOD'),
+            show: headers.indexOf('POŘAD'),
+            presenter: headers.indexOf('MODERÁTOR'),
+            photo: headers.indexOf('FOTKA'),
+            validFrom: headers.indexOf('PLATNOST_OD'),
+            validTo: headers.indexOf('PLATNOST_DO')
+        };
 
-                    if (rowDay !== currentDay) continue;
+        // Kontrola povinných sloupců.
+        const required = [
+            'mode', 'day', 'from', 'to',
+            'show', 'presenter', 'photo',
+            'validFrom', 'validTo'
+        ];
 
-                    const startMin = timeToMinutes(cols[2]);
-                    let endMin = timeToMinutes(cols[3]);
-
-                    if (!Number.isFinite(startMin) || !Number.isFinite(endMin)) continue;
-
-                    if (endMin <= startMin) {
-                        if (endMin === 0) {
-                            endMin = 24 * 60;
-                        } else {
-                            if (currentMinutes >= startMin || currentMinutes < endMin) {
-                                if (mode === 'ZMĚNA' || mode === 'ZMENA') changeIndex = i;
-                                else if (standardIndex === -1) standardIndex = i;
-                            }
-                            continue;
-                        }
-                    }
-
-                    if (currentMinutes >= startMin && currentMinutes < endMin) {
-                        if (mode === 'ZMĚNA' || mode === 'ZMENA') {
-                            changeIndex = i;
-                            break;
-                        }
-
-                        if (standardIndex === -1) standardIndex = i;
-                    }
-                }
-
-                const activeIndex = changeIndex !== -1 ? changeIndex : standardIndex;
-
-                if (activeIndex === -1) {
-                    presenterEl.textContent = 'HUDBA NONSTOP';
-                    showEl.textContent = 'HITPUKLÍNA';
-                    fromEl.textContent = '--:--';
-                    toEl.textContent = '--:--';
-                    nextShowNameEl.textContent = '';
-                    photoEl.removeAttribute('src');
-                    photoEl.style.display = 'none';
-                    return;
-                }
-
-                const activeSlot = rows[activeIndex];
-
-                fromEl.textContent = formatTimeNoLeadingZero(activeSlot[2]);
-                toEl.textContent = formatTimeNoLeadingZero(activeSlot[3]);
-                showEl.textContent = activeSlot[4] || 'HITPUKLÍNA';
-                presenterEl.textContent = activeSlot[5] || 'HUDBA NONSTOP';
-
-                let nextSlot = null;
-
-                for (let j = activeIndex + 1; j < rows.length; j++) {
-                    if ((rows[j][1] || '').toUpperCase().trim() === (activeSlot[1] || '').toUpperCase().trim()) {
-                        nextSlot = rows[j];
-                        break;
-                    }
-                }
-
-                if (!nextSlot && rows[activeIndex + 1]) {
-                    nextSlot = rows[activeIndex + 1];
-                }
-
-                nextShowNameEl.textContent = nextSlot ? (nextSlot[4] || '') : '';
-
-                const photoUrl = activeSlot[6];
-
-                if (photoUrl) {
-                    photoEl.src = photoUrl;
-                    photoEl.alt = activeSlot[5] || 'Moderátor';
-                    photoEl.style.display = 'block';
-                } else {
-                    photoEl.removeAttribute('src');
-                    photoEl.style.display = 'none';
-                }
-
-            } catch (error) {
-                console.error('Chyba při načítání programu:', error);
-                presenterEl.textContent = 'HITPUKLÍNA LIVE';
-            } finally {
-                programLoading = false;
+        for (const key of required) {
+            if (col[key] === -1) {
+                throw new Error(
+                    `V tabulce chybí sloupec: ${key}`
+                );
             }
         }
+
+        const getValue = (row, key) =>
+            String(row[col[key]] || '').trim();
+
+        const daysCZ = [
+            'NEDĚLE',
+            'PONDĚLÍ',
+            'ÚTERÝ',
+            'STŘEDA',
+            'ČTVRTEK',
+            'PÁTEK',
+            'SOBOTA'
+        ];
+
+        const currentDay = daysCZ[now.getDay()];
+        const currentMinutes =
+            now.getHours() * 60 + now.getMinutes();
+
+        const todayISO = [
+            now.getFullYear(),
+            String(now.getMonth() + 1).padStart(2, '0'),
+            String(now.getDate()).padStart(2, '0')
+        ].join('-');
+
+        const schedule = [];
+
+        for (let i = 1; i < rows.length; i++) {
+            const row = rows[i];
+
+            const mode = getValue(row, 'mode')
+                .toUpperCase()
+                .replace('ZMENA', 'ZMĚNA');
+
+            const day = getValue(row, 'day').toUpperCase();
+
+            if (day !== currentDay) continue;
+
+            if (mode !== 'STANDARD' && mode !== 'ZMĚNA') {
+                continue;
+            }
+
+            // Kontrola platnosti konkrétního týdne.
+            const validFrom = getValue(row, 'validFrom');
+            const validTo = getValue(row, 'validTo');
+
+            if (
+                (validFrom && todayISO < validFrom) ||
+                (validTo && todayISO > validTo)
+            ) {
+                continue;
+            }
+
+            const startMin = timeToMinutes(getValue(row, 'from'));
+            let endMin = timeToMinutes(getValue(row, 'to'));
+
+            if (
+                !Number.isFinite(startMin) ||
+                !Number.isFinite(endMin)
+            ) {
+                continue;
+            }
+
+            if (endMin === 0 && startMin > 0) {
+                endMin = 1440;
+            }
+
+            const isActive = endMin > startMin
+                ? currentMinutes >= startMin &&
+                  currentMinutes < endMin
+                : currentMinutes >= startMin ||
+                  currentMinutes < endMin;
+
+            schedule.push({
+                row,
+                mode,
+                startMin,
+                endMin,
+                isActive,
+                originalIndex: i
+            });
+        }
+
+        // Nejprve hledáme aktivní standardní pořad.
+        // Pokud existuje aktivní změna, má přednost.
+        const activeRows = schedule.filter(item => item.isActive);
+
+        const activeSlot =
+            activeRows.find(item => item.mode === 'ZMĚNA') ||
+            activeRows.find(item => item.mode === 'STANDARD');
+
+        if (!activeSlot) {
+            presenterEl.textContent = 'HUDBA NONSTOP';
+            showEl.textContent = 'HITPUKLÍNA';
+            fromEl.textContent = '--:--';
+            toEl.textContent = '--:--';
+            nextShowNameEl.textContent = '';
+
+            photoEl.removeAttribute('src');
+            photoEl.style.display = 'none';
+            return;
+        }
+
+        const activeRow = activeSlot.row;
+
+        // Aktuální pořad a moderátor.
+        fromEl.textContent = formatTimeNoLeadingZero(
+            getValue(activeRow, 'from')
+        );
+
+        toEl.textContent = formatTimeNoLeadingZero(
+            getValue(activeRow, 'to')
+        );
+
+        showEl.textContent =
+            getValue(activeRow, 'show') || 'HITPUKLÍNA';
+
+        presenterEl.textContent =
+            getValue(activeRow, 'presenter') || 'HUDBA NONSTOP';
+
+        // Následující pořad.
+        const nextSlot = schedule
+            .filter(item =>
+                item.startMin > activeSlot.startMin &&
+                item.mode === 'STANDARD'
+            )
+            .sort((a, b) => a.startMin - b.startMin)[0];
+
+        nextShowNameEl.textContent = nextSlot
+            ? getValue(nextSlot.row, 'show')
+            : '';
+
+        // Fotografie aktuálního moderátora.
+        const photoUrl = getValue(activeRow, 'photo');
+
+        if (photoUrl) {
+            photoEl.src = photoUrl;
+            photoEl.alt = getValue(activeRow, 'presenter') || 'Moderátor';
+            photoEl.style.display = 'block';
+        } else {
+            photoEl.removeAttribute('src');
+            photoEl.style.display = 'none';
+        }
+
+    } catch (error) {
+        console.error('Chyba při načítání programu:', error);
+        presenterEl.textContent = 'PROGRAM NENÍ DOSTUPNÝ';
+    } finally {
+        programLoading = false;
+    }
+}
+
 
         async function loadCurrentSong() {
             if (playlistLoading) return;
